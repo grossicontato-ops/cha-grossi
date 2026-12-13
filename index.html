@@ -120,13 +120,18 @@
                         </div>
                         <div class="truncate">
                             <p class="text-xs font-medium text-wood-light uppercase tracking-wider">Onde</p>
-                            <p class="text-sm sm:text-base font-bold text-wood truncate">Morada do Campo</p>
-                            <p class="text-xs text-wood-light truncate">Próximo ao SESI</p>
+                            <p id="venue-name" class="text-sm sm:text-base font-bold text-wood truncate">Morada do Campo</p>
+                            <p id="venue-sub" class="text-xs text-wood-light truncate">Próximo ao SESI</p>
                         </div>
                     </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                    <a id="venue-map-link" href="#" target="_blank" rel="noopener" title="Como chegar" class="hidden p-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white transition-colors shrink-0 active:scale-95 items-center gap-1.5 text-xs font-semibold">
+                        <i class="ph-bold ph-navigation-arrow text-lg"></i><span class="hidden sm:inline">Como chegar</span>
+                    </a>
                     <button onclick="copyAddress()" title="Copiar endereço" class="p-2.5 rounded-xl bg-sand/70 hover:bg-sand text-wood transition-colors shrink-0 active:scale-95">
                         <i class="ph ph-copy text-lg"></i>
                     </button>
+                    </div>
                 </div>
             </div>
 
@@ -287,6 +292,17 @@
                     </button>
                 </div>
             </div>
+
+            <!-- Filtro de preço -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <span class="text-xs font-semibold text-wood-light shrink-0"><i class="ph ph-tag"></i> Preço:</span>
+                <div class="flex rounded-xl bg-sand/70 p-1 border border-wood/10 shrink-0">
+                    <button onclick="setPriceFilter(0)" id="price-0" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-wood shadow-sm transition-all whitespace-nowrap">Qualquer</button>
+                    <button onclick="setPriceFilter(1)" id="price-1" class="px-3 py-1.5 rounded-lg text-xs font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap">até R$ 50</button>
+                    <button onclick="setPriceFilter(2)" id="price-2" class="px-3 py-1.5 rounded-lg text-xs font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap">até R$ 100</button>
+                    <button onclick="setPriceFilter(3)" id="price-3" class="px-3 py-1.5 rounded-lg text-xs font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap">até R$ 200</button>
+                </div>
+            </div>
         </section>
 
         <!-- Estado de Carregamento -->
@@ -397,9 +413,25 @@
                         <option value="Cozinha">Cozinha</option>
                         <option value="Eletroportáteis">Eletroportáteis</option>
                         <option value="Quarto">Quarto</option>
-                        <option value="Banheiro">Banheiro</option>
-                        <option value="Lavanderia e Limpeza">Lavanderia e Limpeza</option>
+                        <option value="Banheiro e Lavanderia">Banheiro e Lavanderia</option>
+                        <option value="Barzinho">Barzinho</option>
+                        <option value="Sala e Utilidades">Sala e Utilidades</option>
                     </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-semibold text-wood mb-1">Vagas</label>
+                        <select id="new-item-qty" class="w-full px-3 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-terracotta">
+                            <option value="1">1 pessoa</option><option value="2">2 pessoas</option><option value="3">3 pessoas</option><option value="4">4 pessoas</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-wood mb-1">Preço aprox.</label>
+                        <select id="new-item-price" class="w-full px-3 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-terracotta">
+                            <option value="0">Não informar</option><option value="1">até R$ 50</option><option value="2">R$ 50 a 100</option><option value="3">R$ 100 a 200</option><option value="4">acima de R$ 200</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div>
@@ -547,7 +579,12 @@
             appId: "1:929383415889:web:ef4b99cd9bbf75704cb870"
         };
         const FIREBASE_VERSION = '11.6.1';
-        const MAPS_URL = '';   // opcional: link do Google Maps do local (ex.: https://maps.app.goo.gl/xxxx)
+        // ENDEREÇO DO LOCAL — preencha para o convite mostrar o botão "Como chegar" com a localização real.
+        const VENUE_NAME = 'Morada do Campo';
+        const VENUE_ADDRESS = 'R. José Roberto Assenço, 400 - Jardim Novo II, Mogi Guaçu - SP, 13848-100';   // ideal: endereço completo, ex.: 'Rua Exemplo, 123 - Bairro, Mogi Guaçu - SP'
+        const MAPS_URL = '';        // opcional: link do Google Maps (Compartilhar → Copiar link). Se vazio, usa o endereço acima.
+        const VENUE_HINT = 'Próximo ao SESI';
+        const MAPS_LINK = MAPS_URL || (VENUE_ADDRESS ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(VENUE_NAME + ', ' + VENUE_ADDRESS) : '');
 
         const PIX_KEY_RAW = '19998085864';
         const PIX_KEY_DISPLAY = '19 998085864';
@@ -581,6 +618,8 @@
             giftsLoaded: false,
             category: 'Todos',
             status: 'all',
+            price: 0,
+            activeTakerKey: null,
             activeGiftId: null,
             pendingNoteId: null
         };
@@ -590,60 +629,119 @@
             { name: 'Cozinha', icon: 'ph-cooking-pot' },
             { name: 'Eletroportáteis', icon: 'ph-plug' },
             { name: 'Quarto', icon: 'ph-bed' },
-            { name: 'Banheiro', icon: 'ph-shower' },
-            { name: 'Lavanderia e Limpeza', icon: 'ph-broom' }
+            { name: 'Banheiro e Lavanderia', icon: 'ph-shower' },
+            { name: 'Barzinho', icon: 'ph-wine' },
+            { name: 'Sala e Utilidades', icon: 'ph-couch' }
         ];
+        const CATEGORY_ALIASES = { 'Banheiro': 'Banheiro e Lavanderia', 'Lavanderia e Limpeza': 'Banheiro e Lavanderia' };
+        const PRICE_LABELS = { 1: 'até R$ 50', 2: 'R$ 50 a 100', 3: 'R$ 100 a 200', 4: 'acima de R$ 200' };
 
         const INITIAL_GIFTS = [
-            // Cozinha
-            { id: 'coz-01', name: 'Jogo de panelas', category: 'Cozinha', note: 'Para fogão a gás', order: 1 },
-            { id: 'coz-02', name: 'Frigideira antiaderente', category: 'Cozinha', note: '', order: 2 },
-            { id: 'coz-03', name: 'Leiteira / fervedor', category: 'Cozinha', note: '', order: 3 },
-            { id: 'coz-04', name: 'Jogo de pratos', category: 'Cozinha', note: 'Rasos, fundos e sobremesa', order: 4 },
-            { id: 'coz-05', name: 'Faqueiro / jogo de talheres', category: 'Cozinha', note: '', order: 5 },
-            { id: 'coz-06', name: 'Faqueiro de churrasco', category: 'Cozinha', note: '', order: 6 },
-            { id: 'coz-07', name: 'Jogo de copos', category: 'Cozinha', note: 'Água / suco', order: 7 },
-            { id: 'coz-08', name: 'Jogo de taças ou canecas', category: 'Cozinha', note: '', order: 8 },
-            { id: 'coz-09', name: 'Potes herméticos', category: 'Cozinha', note: 'Para mantimentos e marmitas', order: 9 },
-            { id: 'coz-10', name: 'Assadeiras / refratários de vidro (marinex)', category: 'Cozinha', note: 'Para usar no forno embutido', order: 10 },
-            { id: 'coz-11', name: 'Kit de utensílios de silicone ou bambu', category: 'Cozinha', note: 'Espátula, concha, escumadeira, pegador', order: 11 },
-            { id: 'coz-12', name: 'Tábua de corte e jogo de facas', category: 'Cozinha', note: '', order: 12 },
-            { id: 'coz-13', name: 'Escorredor de louças', category: 'Cozinha', note: '', order: 13 },
-            { id: 'coz-14', name: 'Escorredor de macarrão', category: 'Cozinha', note: '', order: 14 },
-            { id: 'coz-15', name: 'Jarra de suco', category: 'Cozinha', note: '', order: 15 },
-            { id: 'coz-16', name: 'Garrafa térmica de café', category: 'Cozinha', note: '', order: 16 },
-            { id: 'coz-17', name: 'Kit de panos de prato + luva térmica', category: 'Cozinha', note: '', order: 17 },
-            { id: 'coz-18', name: 'Suporte de papel-toalha', category: 'Cozinha', note: '', order: 18 },
-            { id: 'coz-19', name: 'Lixeira de pia + dispenser de detergente', category: 'Cozinha', note: '', order: 19 },
-
-            // Eletroportáteis
-            { id: 'ele-01', name: 'Liquidificador', category: 'Eletroportáteis', note: '', order: 20 },
-            { id: 'ele-02', name: 'Air Fryer', category: 'Eletroportáteis', note: '', order: 21 },
-            { id: 'ele-03', name: 'Sanduicheira / Grill', category: 'Eletroportáteis', note: '', order: 22 },
-            { id: 'ele-04', name: 'Cafeteira elétrica', category: 'Eletroportáteis', note: '', order: 23 },
-            { id: 'ele-05', name: 'Batedeira ou mixer', category: 'Eletroportáteis', note: '', order: 24 },
-            { id: 'ele-06', name: 'Ferro de passar roupa', category: 'Eletroportáteis', note: '', order: 25 },
-
-            // Quarto
-            { id: 'qua-01', name: 'Jogo de lençol de casal', category: 'Quarto', note: 'Com elástico', order: 26 },
-            { id: 'qua-02', name: 'Edredom ou cobre-leito de casal', category: 'Quarto', note: '', order: 27 },
-            { id: 'qua-03', name: 'Kit de travesseiros + capas protetoras', category: 'Quarto', note: '2 a 4 unidades', order: 28 },
-            { id: 'qua-04', name: 'Manta ou cobertor de casal', category: 'Quarto', note: '', order: 29 },
-            { id: 'qua-05', name: 'Kit de cabides', category: 'Quarto', note: '20 a 30 unidades', order: 30 },
-
-            // Banheiro
-            { id: 'ban-01', name: 'Jogo de toalhas de banho e rosto', category: 'Banheiro', note: '2 a 3 jogos', order: 31 },
-            { id: 'ban-02', name: 'Tapete antiderrapante para saída do box', category: 'Banheiro', note: '', order: 32 },
-            { id: 'ban-03', name: 'Lixeira de banheiro com pedal', category: 'Banheiro', note: '', order: 33 },
-            { id: 'ban-04', name: 'Kit de bancada', category: 'Banheiro', note: 'Porta-sabonete líquido e porta-escovas', order: 34 },
-            { id: 'ban-05', name: 'Cesto de roupa suja', category: 'Banheiro', note: '', order: 35 },
-
-            // Lavanderia e Limpeza
-            { id: 'lav-01', name: 'Varal de chão ou retrátil', category: 'Lavanderia e Limpeza', note: '', order: 36 },
-            { id: 'lav-02', name: 'Balde, bacia e prendedores de roupa', category: 'Lavanderia e Limpeza', note: '', order: 37 },
-            { id: 'lav-03', name: 'Mop giratório ou conjunto de vassoura, rodo e pá', category: 'Lavanderia e Limpeza', note: '', order: 38 },
-            { id: 'lav-04', name: 'Tapete capacho para a porta de entrada', category: 'Lavanderia e Limpeza', note: '', order: 39 }
+            { id: 'coz-01', name: 'Jogo de panelas', category: 'Cozinha', note: 'Para fogão a gás', price: 3, qty: 1, order: 1 },
+            { id: 'coz-02', name: 'Frigideira antiaderente', category: 'Cozinha', note: '', price: 2, qty: 1, order: 2 },
+            { id: 'coz-03', name: 'Leiteira / fervedor', category: 'Cozinha', note: '', price: 1, qty: 1, order: 3 },
+            { id: 'coz-04', name: 'Jogo de pratos', category: 'Cozinha', note: 'Rasos, fundos e sobremesa', price: 2, qty: 1, order: 4 },
+            { id: 'coz-05', name: 'Faqueiro / jogo de talheres', category: 'Cozinha', note: '', price: 2, qty: 1, order: 5 },
+            { id: 'coz-06', name: 'Faqueiro de churrasco', category: 'Cozinha', note: '', price: 2, qty: 1, order: 6 },
+            { id: 'coz-07', name: 'Jogo de copos', category: 'Cozinha', note: 'Água / suco', price: 1, qty: 2, order: 7 },
+            { id: 'coz-08', name: 'Jogo de taças ou canecas', category: 'Cozinha', note: '', price: 1, qty: 1, order: 8 },
+            { id: 'coz-09', name: 'Potes herméticos', category: 'Cozinha', note: 'Para mantimentos e marmitas', price: 1, qty: 2, order: 9 },
+            { id: 'coz-10', name: 'Assadeiras / refratários de vidro (marinex)', category: 'Cozinha', note: 'Para usar no forno embutido', price: 2, qty: 1, order: 10 },
+            { id: 'coz-11', name: 'Kit de utensílios de silicone ou bambu', category: 'Cozinha', note: 'Espátula, concha, escumadeira, pegador', price: 1, qty: 1, order: 11 },
+            { id: 'coz-12', name: 'Tábua de corte e jogo de facas', category: 'Cozinha', note: '', price: 2, qty: 1, order: 12 },
+            { id: 'coz-13', name: 'Escorredor de louças', category: 'Cozinha', note: '', price: 1, qty: 1, order: 13 },
+            { id: 'coz-14', name: 'Escorredor de macarrão', category: 'Cozinha', note: '', price: 1, qty: 1, order: 14 },
+            { id: 'coz-15', name: 'Jarra de suco', category: 'Cozinha', note: '', price: 1, qty: 1, order: 15 },
+            { id: 'coz-16', name: 'Garrafa térmica de café', category: 'Cozinha', note: '', price: 2, qty: 1, order: 16 },
+            { id: 'coz-17', name: 'Kit de panos de prato + luva térmica', category: 'Cozinha', note: '', price: 1, qty: 2, order: 17 },
+            { id: 'coz-18', name: 'Suporte de papel-toalha', category: 'Cozinha', note: '', price: 1, qty: 1, order: 18 },
+            { id: 'coz-19', name: 'Lixeira de pia + dispenser de detergente', category: 'Cozinha', note: '', price: 1, qty: 1, order: 19 },
+            { id: 'ele-01', name: 'Liquidificador', category: 'Eletroportáteis', note: '', price: 2, qty: 1, order: 20 },
+            { id: 'ele-02', name: 'Air Fryer', category: 'Eletroportáteis', note: '', price: 4, qty: 1, order: 21 },
+            { id: 'ele-03', name: 'Sanduicheira / Grill', category: 'Eletroportáteis', note: '', price: 2, qty: 1, order: 22 },
+            { id: 'ele-04', name: 'Cafeteira elétrica', category: 'Eletroportáteis', note: '', price: 2, qty: 1, order: 23 },
+            { id: 'ele-05', name: 'Batedeira ou mixer', category: 'Eletroportáteis', note: '', price: 3, qty: 1, order: 24 },
+            { id: 'ele-06', name: 'Ferro de passar roupa', category: 'Eletroportáteis', note: '', price: 2, qty: 1, order: 25 },
+            { id: 'qua-01', name: 'Jogo de lençol de casal', category: 'Quarto', note: 'Com elástico', price: 2, qty: 1, order: 26 },
+            { id: 'qua-02', name: 'Edredom ou cobre-leito de casal', category: 'Quarto', note: '', price: 3, qty: 1, order: 27 },
+            { id: 'qua-03', name: 'Kit de travesseiros + capas protetoras', category: 'Quarto', note: '2 a 4 unidades', price: 2, qty: 2, order: 28 },
+            { id: 'qua-04', name: 'Manta ou cobertor de casal', category: 'Quarto', note: '', price: 2, qty: 1, order: 29 },
+            { id: 'qua-05', name: 'Kit de cabides', category: 'Quarto', note: '20 a 30 unidades', price: 1, qty: 2, order: 30 },
+            { id: 'ban-01', name: 'Toalha de corpo (banho)', category: 'Banheiro e Lavanderia', note: 'Até 3 pessoas podem escolher', price: 2, qty: 3, order: 31 },
+            { id: 'ban-02', name: 'Tapete antiderrapante para saída do box', category: 'Banheiro e Lavanderia', note: '', price: 1, qty: 1, order: 32 },
+            { id: 'ban-03', name: 'Lixeira de banheiro com pedal', category: 'Banheiro e Lavanderia', note: '', price: 2, qty: 1, order: 33 },
+            { id: 'ban-04', name: 'Kit de bancada', category: 'Banheiro e Lavanderia', note: 'Porta-sabonete líquido e porta-escovas', price: 1, qty: 1, order: 34 },
+            { id: 'ban-05', name: 'Cesto de roupa suja', category: 'Banheiro e Lavanderia', note: '', price: 1, qty: 1, order: 35 },
+            { id: 'lav-01', name: 'Varal de chão ou retrátil', category: 'Banheiro e Lavanderia', note: '', price: 2, qty: 1, order: 36 },
+            { id: 'lav-02', name: 'Balde, bacia e prendedores de roupa', category: 'Banheiro e Lavanderia', note: '', price: 1, qty: 1, order: 37 },
+            { id: 'lav-03', name: 'Mop giratório ou conjunto de vassoura, rodo e pá', category: 'Banheiro e Lavanderia', note: '', price: 2, qty: 1, order: 38 },
+            { id: 'lav-04', name: 'Tapete capacho para a porta de entrada', category: 'Banheiro e Lavanderia', note: '', price: 1, qty: 1, order: 39 },
+            { id: 'coz-20', name: 'Jogo americano', category: 'Cozinha', note: '4 a 6 peças', price: 1, qty: 1, order: 40 },
+            { id: 'coz-21', name: 'Toalha de mesa', category: 'Cozinha', note: '', price: 2, qty: 1, order: 41 },
+            { id: 'coz-22', name: 'Travessas e saladeira de servir', category: 'Cozinha', note: 'Vidro ou porcelana', price: 2, qty: 1, order: 42 },
+            { id: 'coz-23', name: 'Jogo de tigelas (bowls)', category: 'Cozinha', note: '', price: 1, qty: 1, order: 43 },
+            { id: 'coz-24', name: 'Panela de pressão', category: 'Cozinha', note: '', price: 2, qty: 1, order: 44 },
+            { id: 'coz-25', name: 'Formas de bolo, pizza e pudim', category: 'Cozinha', note: '', price: 1, qty: 1, order: 45 },
+            { id: 'coz-26', name: 'Jogo de xícaras com pires', category: 'Cozinha', note: 'Café e chá', price: 2, qty: 1, order: 46 },
+            { id: 'coz-27', name: 'Kit ralador, descascador e peneira', category: 'Cozinha', note: '', price: 1, qty: 1, order: 47 },
+            { id: 'coz-28', name: 'Porta-temperos / porta-condimentos', category: 'Cozinha', note: '', price: 1, qty: 1, order: 48 },
+            { id: 'ele-07', name: 'Micro-ondas', category: 'Eletroportáteis', note: 'Bom para vaquinha entre amigos', price: 4, qty: 1, order: 49 },
+            { id: 'ele-08', name: 'Chaleira elétrica', category: 'Eletroportáteis', note: '', price: 2, qty: 1, order: 50 },
+            { id: 'ele-09', name: 'Processador de alimentos / multiprocessador', category: 'Eletroportáteis', note: '', price: 3, qty: 1, order: 51 },
+            { id: 'ele-10', name: 'Espremedor de frutas', category: 'Eletroportáteis', note: '', price: 2, qty: 1, order: 52 },
+            { id: 'ele-11', name: 'Torradeira', category: 'Eletroportáteis', note: '', price: 2, qty: 1, order: 53 },
+            { id: 'ele-12', name: 'Panela de arroz elétrica', category: 'Eletroportáteis', note: '', price: 2, qty: 1, order: 54 },
+            { id: 'ele-13', name: 'Aspirador de pó portátil', category: 'Eletroportáteis', note: '', price: 3, qty: 1, order: 55 },
+            { id: 'qua-06', name: 'Segundo jogo de lençol de casal', category: 'Quarto', note: 'Para revezar na lavagem', price: 2, qty: 1, order: 56 },
+            { id: 'qua-07', name: 'Protetor de colchão impermeável', category: 'Quarto', note: 'Medida de casal', price: 2, qty: 1, order: 57 },
+            { id: 'qua-08', name: 'Abajur / luminária de cabeceira', category: 'Quarto', note: '', price: 2, qty: 1, order: 58 },
+            { id: 'qua-09', name: 'Organizadores de gaveta e armário', category: 'Quarto', note: 'Caixas, colmeias, divisórias', price: 1, qty: 1, order: 59 },
+            { id: 'ban-06', name: 'Kit sanitário (escova + suporte)', category: 'Banheiro e Lavanderia', note: '', price: 1, qty: 1, order: 60 },
+            { id: 'ban-07', name: 'Porta-papel higiênico e toalheiro de parede', category: 'Banheiro e Lavanderia', note: '', price: 1, qty: 1, order: 61 },
+            { id: 'ban-08', name: 'Balança digital de banheiro', category: 'Banheiro e Lavanderia', note: '', price: 2, qty: 1, order: 62 },
+            { id: 'lav-05', name: 'Tábua de passar roupa', category: 'Banheiro e Lavanderia', note: '', price: 2, qty: 1, order: 63 },
+            { id: 'lav-06', name: 'Kit de panos de microfibra e esponjas', category: 'Banheiro e Lavanderia', note: '', price: 1, qty: 2, order: 64 },
+            { id: 'lav-07', name: 'Lixeira grande com tampa', category: 'Banheiro e Lavanderia', note: 'Cozinha ou área de serviço', price: 2, qty: 1, order: 65 },
+            { id: 'lav-08', name: 'Escada doméstica / banquinho', category: 'Banheiro e Lavanderia', note: '', price: 2, qty: 1, order: 66 },
+            { id: 'coz-29', name: 'Lixeira de cozinha', category: 'Cozinha', note: 'Com tampa ou pedal', price: 2, qty: 1, order: 67 },
+            { id: 'ban-09', name: 'Lixeira de banheiro', category: 'Banheiro e Lavanderia', note: 'Pequena, sem pedal', price: 1, qty: 1, order: 68 },
+            { id: 'ban-10', name: 'Varal de banheiro', category: 'Banheiro e Lavanderia', note: 'Retrátil ou de parede', price: 1, qty: 1, order: 69 },
+            { id: 'sal-01', name: 'Almofadas decorativas + capas', category: 'Sala e Utilidades', note: '2 a 4 unidades', price: 2, qty: 2, order: 70 },
+            { id: 'sal-02', name: 'Manta de sofá', category: 'Sala e Utilidades', note: '', price: 2, qty: 1, order: 71 },
+            { id: 'sal-03', name: 'Tapete de sala', category: 'Sala e Utilidades', note: '', price: 3, qty: 1, order: 72 },
+            { id: 'sal-04', name: 'Porta-retratos / quadros decorativos', category: 'Sala e Utilidades', note: '', price: 1, qty: 1, order: 73 },
+            { id: 'sal-05', name: 'Vasos e plantas (naturais ou artificiais)', category: 'Sala e Utilidades', note: '', price: 1, qty: 1, order: 74 },
+            { id: 'sal-06', name: 'Luminária / abajur de sala', category: 'Sala e Utilidades', note: '', price: 2, qty: 1, order: 75 },
+            { id: 'sal-07', name: 'Relógio de parede', category: 'Sala e Utilidades', note: '', price: 1, qty: 1, order: 76 },
+            { id: 'sal-08', name: 'Caixa de ferramentas básica', category: 'Sala e Utilidades', note: 'Martelo, chaves, alicate e trena', price: 2, qty: 1, order: 77 },
+            { id: 'sal-09', name: 'Réguas de energia / extensões', category: 'Sala e Utilidades', note: '', price: 1, qty: 1, order: 78 },
+            { id: 'ban-11', name: 'Toalha de rosto', category: 'Banheiro e Lavanderia', note: 'Até 3 pessoas podem escolher', price: 1, qty: 3, order: 79 },
+            { id: 'ban-12', name: 'Toalha de mão', category: 'Banheiro e Lavanderia', note: 'Até 3 pessoas podem escolher', price: 1, qty: 3, order: 80 },
+            { id: 'coz-30', name: 'Descanso de panela', category: 'Cozinha', note: '', price: 1, qty: 1, order: 81 },
+            { id: 'coz-31', name: 'Jogo de xícaras e colheres medidoras', category: 'Cozinha', note: '', price: 1, qty: 1, order: 82 },
+            { id: 'coz-32', name: 'Espremedor de alho', category: 'Cozinha', note: '', price: 1, qty: 1, order: 83 },
+            { id: 'coz-33', name: 'Forma de gelo', category: 'Cozinha', note: '', price: 1, qty: 1, order: 84 },
+            { id: 'coz-34', name: 'Saleiro e açucareiro', category: 'Cozinha', note: '', price: 1, qty: 1, order: 85 },
+            { id: 'coz-35', name: 'Porta-guardanapos', category: 'Cozinha', note: '', price: 1, qty: 1, order: 86 },
+            { id: 'coz-36', name: 'Centrífuga de salada', category: 'Cozinha', note: '', price: 2, qty: 1, order: 87 },
+            { id: 'bar-01', name: 'Taças de vinho', category: 'Barzinho', note: 'Jogo com 4 a 6', price: 2, qty: 2, order: 88 },
+            { id: 'bar-02', name: 'Copos de cerveja', category: 'Barzinho', note: '', price: 1, qty: 2, order: 89 },
+            { id: 'bar-03', name: 'Pinça de gelo', category: 'Barzinho', note: '', price: 1, qty: 1, order: 90 },
+            { id: 'bar-04', name: 'Coqueteleira', category: 'Barzinho', note: '', price: 1, qty: 1, order: 91 },
+            { id: 'bar-05', name: 'Tábua de frios / petisqueira', category: 'Barzinho', note: '', price: 2, qty: 1, order: 92 },
+            { id: 'qua-10', name: 'Tapete de quarto', category: 'Quarto', note: '', price: 2, qty: 1, order: 93 },
+            { id: 'qua-11', name: 'Sapateira', category: 'Quarto', note: '', price: 2, qty: 1, order: 94 },
+            { id: 'qua-12', name: 'Espelho de corpo inteiro', category: 'Quarto', note: '', price: 2, qty: 1, order: 95 },
+            { id: 'qua-13', name: 'Umidificador de ar', category: 'Quarto', note: '', price: 2, qty: 1, order: 96 },
+            { id: 'sal-10', name: 'Porta-chaves para a entrada', category: 'Sala e Utilidades', note: '', price: 1, qty: 1, order: 97 },
+            { id: 'sal-11', name: 'Adaptador de tomada (benjamin)', category: 'Sala e Utilidades', note: '', price: 1, qty: 1, order: 98 },
+            { id: 'sal-12', name: 'Lâmpadas reserva', category: 'Sala e Utilidades', note: '', price: 1, qty: 1, order: 99 }
         ];
+
+        // Agrupa por categoria e renumera a ordem (itens da mesma categoria ficam juntos)
+        INITIAL_GIFTS.sort((a, b) => CATEGORIES.findIndex(c => c.name === a.category) - CATEGORIES.findIndex(c => c.name === b.category) || a.order - b.order);
+        INITIAL_GIFTS.forEach((g, i) => { g.order = i + 1; });
+        const GIFT_META = Object.fromEntries(INITIAL_GIFTS.map(g => [g.id, g]));
 
         // =====================================================================
         //  UTILITÁRIOS
@@ -681,6 +779,7 @@
             const c = String((err && err.code) || '');
             if (c === 'taken') return `Que pena! ${err.extra || 'Alguém'} acabou de escolher este presente. Escolha outro 😊`;
             if (c === 'gone') return 'Este item não existe mais na lista.';
+            if (c === 'mine') return 'Você já escolheu este presente. Que tal escolher outro também? 😊';
             if (c === 'forbidden') return 'Só quem escolheu o presente (ou o anfitrião) pode liberá-lo.';
             if (c.includes('permission-denied')) return 'O banco de dados recusou a operação (confira as regras do Firestore).';
             const msg = String((err && err.message) || '');
@@ -708,6 +807,46 @@
             if (state.mode === 'online' && !navigator.onLine) { showToast('Você está sem internet. Tente de novo quando reconectar.', 'error'); return false; }
             return true;
         }
+
+        // =====================================================================
+        //  RESERVAS (cada presente pode ter 1 ou mais "vagas")
+        // =====================================================================
+        const normCategory = (c) => CATEGORY_ALIASES[c] || c;
+
+        // lê as pessoas que escolheram o item (aceita o formato antigo: reservedBy)
+        function takersOf(data) {
+            if (Array.isArray(data.reservations)) return data.reservations.filter(r => r && r.n).map(r => ({ n: String(r.n), u: r.u || null, t: Number(r.t) || 0 }));
+            if (data.reservedBy) return [{ n: String(data.reservedBy), u: data.reservedByUid || null, t: Number(data.reservedAt) || 0 }];
+            return [];
+        }
+        const qtyOf = (id, data) => (GIFT_META[id] && GIFT_META[id].qty) || Number(data.qty) || 1;
+        const takerKey = (t) => (t.u || '') + '|' + t.t;
+        const isFull = (item) => item.takers.length >= item.qty;
+        const reservationFields = (list) => ({
+            reservations: list,
+            reservedBy: list.length ? list[0].n : null,
+            reservedByUid: list.length ? list[0].u : null,
+            reservedAt: list.length ? list[0].t : null
+        });
+
+        // monta o item que a tela usa (a lista do código manda em nome, categoria, preço e vagas)
+        function buildGift(id, data) {
+            const meta = GIFT_META[id] || {};
+            const item = { id, ...data };
+            item.name = meta.name || data.name;
+            item.category = normCategory(meta.category || data.category);
+            item.note = meta.note !== undefined ? meta.note : (data.note || '');
+            item.price = meta.price || Number(data.price) || 0;
+            item.qty = qtyOf(id, data);
+            item.takers = takersOf(data);
+            return item;
+        }
+
+        function shopTerm(name) {
+            return String(name).replace(/\(.*?\)/g, ' ').split(/ \/ | ou | \+ /)[0].replace(/\s+/g, ' ').trim();
+        }
+        const mlUrl = (name) => 'https://lista.mercadolivre.com.br/' + encodeURIComponent(shopTerm(name).toLowerCase().replace(/\s+/g, '-'));
+        const shopeeUrl = (name) => 'https://shopee.com.br/search?keyword=' + encodeURIComponent(shopTerm(name));
 
         // =====================================================================
         //  PIX "COPIA E COLA" (BR Code estático com valor)
@@ -746,7 +885,18 @@
             return null;
         }
 
+        function renderVenue() {
+            $('venue-name').textContent = VENUE_NAME;
+            const sub = [VENUE_HINT, VENUE_ADDRESS].filter(Boolean).join(' • ');
+            $('venue-sub').textContent = sub;
+            $('venue-sub').title = sub;
+            $('venue-sub').classList.remove('truncate');
+            const a = $('venue-map-link');
+            if (MAPS_LINK) { a.href = MAPS_LINK; a.classList.remove('hidden'); a.classList.add('inline-flex'); }
+        }
+
         async function initApp() {
+            renderVenue();
             renderCategoryButtons();
             if (!isHost) { const b = $('btn-add-item'); if (b) b.remove(); }
 
@@ -758,7 +908,7 @@
         function enterLocalMode() {
             state.mode = 'local';
             state.uid = 'local';
-            state.gifts = INITIAL_GIFTS.map(g => ({ ...g, reservedBy: null, reservedByUid: null }));
+            state.gifts = INITIAL_GIFTS.map(g => buildGift(g.id, { name: g.name, category: g.category, note: g.note, order: g.order }));
             state.giftsLoaded = true;
             $('loading-state').classList.add('hidden');
             updateBanner();
@@ -812,28 +962,54 @@
         const col = (name) => fb.fs.collection(db, 'artifacts', appId, 'public', 'data', name);
         const docRef = (name, id) => fb.fs.doc(db, 'artifacts', appId, 'public', 'data', name, id);
 
-        // Cria a lista inicial UMA única vez, de forma atômica (sem sobrescrever reservas de ninguém)
+        // Versão da lista de presentes. Ao aumentar este número, itens NOVOS do INITIAL_GIFTS são acrescentados ao banco
+        // (sem tocar em nenhum item que já existe, nem nas reservas).
+        const LIST_VERSION = 4;
+
         async function seedIfNeeded() {
             const { getDoc, getDocs, setDoc, runTransaction } = fb.fs;
             const metaRef = docRef('meta', 'seed');
-            if ((await getDoc(metaRef)).exists()) return;
+            const verRef = docRef('meta', 'list-v' + LIST_VERSION);
 
-            // Já existem presentes (ex.: criados manualmente)? Só marca como semeado, sem tocar neles.
-            if (!(await getDocs(col('gifts'))).empty) {
-                await setDoc(metaRef, { seededAt: Date.now(), note: 'lista já existia' });
-                return;
+            if (!(await getDoc(metaRef)).exists()) {
+                // Já existem presentes (ex.: criados manualmente)? Só marca como semeado.
+                if (!(await getDocs(col('gifts'))).empty) {
+                    await setDoc(metaRef, { seededAt: Date.now(), note: 'lista já existia' });
+                } else {
+                    await runTransaction(db, async (tx) => {
+                        const meta = await tx.get(metaRef);
+                        if (meta.exists()) return;
+                        INITIAL_GIFTS.forEach(item => {
+                            tx.set(docRef('gifts', item.id), {
+                                name: item.name, category: item.category, note: item.note || '',
+                                order: item.order, price: item.price || 0, qty: item.qty || 1, reservedBy: null, reservedByUid: null, reservedAt: null
+                            });
+                        });
+                        tx.set(metaRef, { seededAt: Date.now() });
+                    });
+                }
             }
-            await runTransaction(db, async (tx) => {
-                const meta = await tx.get(metaRef);
-                if (meta.exists()) return;
-                INITIAL_GIFTS.forEach(item => {
-                    tx.set(docRef('gifts', item.id), {
+            await topUpNewItems(verRef);
+        }
+
+        async function topUpNewItems(verRef) {
+            const { getDoc, getDocs, setDoc, runTransaction } = fb.fs;
+            if ((await getDoc(verRef)).exists()) return;
+            const existing = new Set();
+            (await getDocs(col('gifts'))).forEach(d => existing.add(d.id));
+            const missing = INITIAL_GIFTS.filter(g => !existing.has(g.id));
+            for (const item of missing) {
+                const ref = docRef('gifts', item.id);
+                // transação: só cria se ainda não existir (nunca sobrescreve uma reserva)
+                await runTransaction(db, async (tx) => {
+                    if ((await tx.get(ref)).exists()) return;
+                    tx.set(ref, {
                         name: item.name, category: item.category, note: item.note || '',
-                        order: item.order, reservedBy: null, reservedByUid: null, reservedAt: null
+                        order: 1000 + item.order, price: item.price || 0, qty: item.qty || 1, reservedBy: null, reservedByUid: null, reservedAt: null
                     });
                 });
-                tx.set(metaRef, { seededAt: Date.now() });
-            });
+            }
+            await setDoc(verRef, { at: Date.now(), added: missing.length });
         }
 
         function startListeners() {
@@ -841,8 +1017,9 @@
 
             unsubscribers.push(onSnapshot(col('gifts'), (snap) => {
                 const loaded = [];
-                snap.forEach(d => loaded.push({ id: d.id, ...d.data() }));
-                loaded.sort((a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.name || '').localeCompare(String(b.name || '')));
+                snap.forEach(d => loaded.push(buildGift(d.id, d.data())));
+                const catIdx = (g) => { const k = CATEGORIES.findIndex(c => c.name === g.category); return k < 0 ? 99 : k; };
+                loaded.sort((a, b) => catIdx(a) - catIdx(b) || (a.order ?? 999) - (b.order ?? 999) || String(a.name || '').localeCompare(String(b.name || '')));
                 state.gifts = loaded;
                 state.giftsLoaded = true;
                 $('loading-state').classList.add('hidden');
@@ -922,8 +1099,8 @@
             }).join('');
         }
 
-        function canRelease(item) {
-            return isHost || state.mode === 'local' || (Boolean(item.reservedByUid) && item.reservedByUid === state.uid);
+        function canRelease(taker) {
+            return isHost || state.mode === 'local' || (Boolean(taker.u) && taker.u === state.uid);
         }
 
         function setEmptyText(title, text) {
@@ -936,11 +1113,11 @@
             const emptyState = $('empty-state');
             const searchTerm = $('search-input').value.toLowerCase().trim();
 
-            const totalCount = state.gifts.length;
-            const reservedCount = state.gifts.filter(g => Boolean(g.reservedBy)).length;
-            const pct = totalCount > 0 ? Math.round((reservedCount / totalCount) * 100) : 0;
+            const totalUnits = state.gifts.reduce((a, g) => a + g.qty, 0);
+            const takenUnits = state.gifts.reduce((a, g) => a + Math.min(g.takers.length, g.qty), 0);
+            const pct = totalUnits > 0 ? Math.round((takenUnits / totalUnits) * 100) : 0;
             $('progress-text').textContent = state.giftsLoaded
-                ? `${reservedCount} de ${totalCount} presentes escolhidos (${pct}%)`
+                ? `${takenUnits} de ${totalUnits} presentes escolhidos (${pct}%)`
                 : (state.mode === 'error' ? 'Indisponível' : 'Carregando...');
             $('progress-bar').style.width = `${pct}%`;
 
@@ -949,15 +1126,16 @@
                 const matchesCat = state.category === 'Todos' || item.category === state.category;
                 const matchesSearch = name.includes(searchTerm) ||
                     (item.note && item.note.toLowerCase().includes(searchTerm)) ||
-                    (item.reservedBy && item.reservedBy.toLowerCase().includes(searchTerm));
+                    item.takers.some(t => t.n.toLowerCase().includes(searchTerm));
                 const matchesStatus = state.status === 'all' ||
-                    (state.status === 'available' && !item.reservedBy) ||
-                    (state.status === 'reserved' && Boolean(item.reservedBy));
-                return matchesCat && matchesSearch && matchesStatus;
+                    (state.status === 'available' && !isFull(item)) ||
+                    (state.status === 'reserved' && item.takers.length > 0);
+                const matchesPrice = state.price === 0 || !item.price || item.price <= state.price;
+                return matchesCat && matchesSearch && matchesStatus && matchesPrice;
             });
 
             if (filtered.length === 0) {
-                if (state.mode === 'error' && totalCount === 0) {
+                if (state.mode === 'error' && state.gifts.length === 0) {
                     setEmptyText('Não foi possível carregar a lista', state.errorMsg || 'Recarregue a página em instantes.');
                 } else if (state.mode === 'loading') {
                     emptyState.classList.add('hidden'); grid.classList.add('hidden'); return;
@@ -973,48 +1151,64 @@
             grid.classList.remove('hidden');
 
             grid.innerHTML = filtered.map(item => {
-                const isReserved = Boolean(item.reservedBy);
+                const full = isFull(item);
+                const some = item.takers.length > 0;
+                const left = item.qty - item.takers.length;
                 const catIcon = (CATEGORIES.find(c => c.name === item.category) || {}).icon || 'ph-gift';
                 const id = escapeHtml(item.id);
+                const badge = full
+                    ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-olive-dark bg-olive/15 px-2.5 py-1 rounded-full"><i class="ph-fill ph-check-circle"></i> Escolhido</span>`
+                    : (some
+                        ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-dark bg-terracotta-light px-2.5 py-1 rounded-full">${item.takers.length} de ${item.qty} escolhidos</span>`
+                        : `<span class="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-dark bg-terracotta-light px-2.5 py-1 rounded-full">Disponível</span>`);
+                const priceChip = item.price ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-wood-light bg-sand/80 px-2 py-0.5 rounded-md"><i class="ph ph-tag"></i> ${PRICE_LABELS[item.price]}</span>` : '';
+                const qtyChip = item.qty > 1 ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-wood-light bg-sand/80 px-2 py-0.5 rounded-md"><i class="ph ph-users"></i> ${item.qty} vagas</span>` : '';
+
+                const takersHtml = some ? `
+                    <div class="space-y-1.5">
+                        <p class="text-[11px] uppercase tracking-wider text-wood-light font-medium">${item.takers.length > 1 ? 'Escolhido por' : 'Escolhido por'}</p>
+                        ${item.takers.map(t => `
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-sm font-bold text-wood truncate">${escapeHtml(t.n)}</p>
+                            ${canRelease(t) ? `<button type="button" data-act="release" data-id="${id}" data-key="${escapeHtml(takerKey(t))}" title="Desmarcar presente"
+                                class="px-3 py-1.5 rounded-xl text-xs font-semibold text-wood-light hover:text-amber-700 hover:bg-amber-50 border border-wood/10 transition-colors shrink-0">Desmarcar</button>` : ''}
+                        </div>`).join('')}
+                    </div>` : '';
+
+                const reserveHtml = !full ? `
+                    <button type="button" data-act="reserve" data-id="${id}"
+                        class="w-full py-2.5 px-4 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm shadow-sm shadow-terracotta/20 transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-gift text-base"></i>
+                        <span>${some ? `Escolher também (faltam ${left})` : 'Escolher este presente'}</span>
+                    </button>
+                    <p class="mt-2 text-[11px] text-wood-light text-center">Ver opções:
+                        <a href="${mlUrl(item.name)}" target="_blank" rel="noopener" class="underline hover:text-terracotta-dark">Mercado Livre</a> ·
+                        <a href="${shopeeUrl(item.name)}" target="_blank" rel="noopener" class="underline hover:text-terracotta-dark">Shopee</a>
+                    </p>` : '';
 
                 return `
                     <article data-gift="${id}" class="rounded-2xl p-4 sm:p-5 border transition-all flex flex-col justify-between gap-4 ${
-                        isReserved ? 'bg-sand/45 border-wood/10 opacity-90'
-                                   : 'bg-white border-wood/10 shadow-sm hover:shadow-md hover:border-terracotta/30'
+                        full ? 'bg-sand/45 border-wood/10 opacity-90'
+                             : 'bg-white border-wood/10 shadow-sm hover:shadow-md hover:border-terracotta/30'
                     }">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-2.5">
                                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg ${
-                                    isReserved ? 'bg-wood/10 text-wood-light' : 'bg-olive-light text-olive-dark'
+                                    full ? 'bg-wood/10 text-wood-light' : 'bg-olive-light text-olive-dark'
                                 }">
                                     <i class="ph ${catIcon}"></i>
                                     ${escapeHtml(item.category)}
                                 </span>
-                                ${isReserved
-                                    ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-olive-dark bg-olive/15 px-2.5 py-1 rounded-full"><i class="ph-fill ph-check-circle"></i> Escolhido</span>`
-                                    : `<span class="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-dark bg-terracotta-light px-2.5 py-1 rounded-full">Disponível</span>`}
+                                ${badge}
                             </div>
-                            <h3 class="font-bold text-base sm:text-lg leading-snug ${isReserved ? 'text-wood/70 line-through decoration-wood/30' : 'text-wood'}">${escapeHtml(item.name)}</h3>
+                            <h3 class="font-bold text-base sm:text-lg leading-snug ${full ? 'text-wood/70 line-through decoration-wood/30' : 'text-wood'}">${escapeHtml(item.name)}</h3>
                             ${item.note ? `<p class="text-xs sm:text-sm text-wood-light mt-1.5 flex items-start gap-1.5"><i class="ph ph-info text-base shrink-0 mt-0.5 text-terracotta"></i><span>${escapeHtml(item.note)}</span></p>` : ''}
+                            ${(priceChip || qtyChip) ? `<div class="flex flex-wrap items-center gap-1.5 mt-2.5">${priceChip}${qtyChip}</div>` : ''}
                         </div>
 
-                        <div class="pt-2 border-t border-wood/5">
-                            ${isReserved ? `
-                                <div class="flex items-center justify-between gap-2">
-                                    <div class="min-w-0">
-                                        <p class="text-[11px] uppercase tracking-wider text-wood-light font-medium">Escolhido por</p>
-                                        <p class="text-sm font-bold text-wood truncate">${escapeHtml(item.reservedBy)}</p>
-                                    </div>
-                                    ${canRelease(item) ? `<button type="button" data-act="release" data-id="${id}" title="Desmarcar presente"
-                                        class="px-3 py-1.5 rounded-xl text-xs font-semibold text-wood-light hover:text-amber-700 hover:bg-amber-50 border border-wood/10 transition-colors shrink-0">Desmarcar</button>` : ''}
-                                </div>
-                            ` : `
-                                <button type="button" data-act="reserve" data-id="${id}"
-                                    class="w-full py-2.5 px-4 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm shadow-sm shadow-terracotta/20 transition-all active:scale-95 flex items-center justify-center gap-2">
-                                    <i class="ph-bold ph-gift text-base"></i>
-                                    <span>Escolher este presente</span>
-                                </button>
-                            `}
+                        <div class="pt-2 border-t border-wood/5 space-y-3">
+                            ${takersHtml}
+                            ${reserveHtml}
                         </div>
                     </article>`;
             }).join('');
@@ -1066,6 +1260,18 @@
         window.selectCategory = function (category) {
             state.category = category;
             renderCategoryButtons();
+            renderItems();
+        };
+
+        window.setPriceFilter = function (max) {
+            state.price = max;
+            [0, 1, 2, 3].forEach(n => {
+                const el = $(`price-${n}`);
+                if (!el) return;
+                el.className = n === max
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-wood shadow-sm transition-all whitespace-nowrap'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap';
+            });
             renderItems();
         };
 
@@ -1128,64 +1334,76 @@
             if (!ensureWritable()) return;
 
             return guarded('reserve', $('btn-confirm-reserve'), 'Salvando...', async () => {
+                const pick = (data, id) => {
+                    const list = takersOf(data);
+                    if (list.length >= qtyOf(id, data)) throw new AppError('taken', list.map(t => t.n).join(', '));
+                    if (list.some(t => t.u && t.u === state.uid)) throw new AppError('mine');
+                    list.push({ n: name, u: state.uid, t: Date.now() });
+                    return list;
+                };
                 try {
                     if (state.mode === 'online') {
                         const ref = docRef('gifts', giftId);
                         await withTimeout(fb.fs.runTransaction(db, async (tx) => {
                             const snap = await tx.get(ref);
                             if (!snap.exists()) throw new AppError('gone');
-                            const data = snap.data();
-                            if (data.reservedBy) throw new AppError('taken', data.reservedBy);
-                            tx.update(ref, { reservedBy: name, reservedByUid: state.uid, reservedAt: Date.now() });
+                            tx.update(ref, reservationFields(pick(snap.data(), giftId)));
                         }), WRITE_TIMEOUT_MS);
                     } else {
                         const g = state.gifts.find(x => x.id === giftId);
                         if (!g) throw new AppError('gone');
-                        if (g.reservedBy) throw new AppError('taken', g.reservedBy);
-                        g.reservedBy = name; g.reservedByUid = state.uid;
+                        g.takers = pick({ reservations: g.takers, qty: g.qty }, giftId);
                         renderItems();
                     }
                     store.set('nome', name);
                     closeModal('reserve-modal');
                     showToast(`Presente reservado para ${name}! 🎁`);
                 } catch (err) {
-                    if (err.code === 'taken' || err.code === 'gone') closeModal('reserve-modal');
+                    if (err.code === 'taken' || err.code === 'gone' || err.code === 'mine') closeModal('reserve-modal');
                     else console.error('Erro ao reservar:', err);
                     showToast(friendlyError(err), 'error');
                 }
             });
         };
 
-        function openUnreserveModal(giftId) {
+        function openUnreserveModal(giftId, key) {
             if (!ensureWritable()) return;
             const gift = state.gifts.find(g => g.id === giftId);
             if (!gift) return;
+            const taker = gift.takers.find(t => takerKey(t) === key);
+            if (!taker) return;
             state.activeGiftId = giftId;
+            state.activeTakerKey = key;
             $('unreserve-gift-name').textContent = gift.name;
-            $('unreserve-guest-name').textContent = gift.reservedBy || '';
+            $('unreserve-guest-name').textContent = taker.n;
             showModal('unreserve-modal');
         }
 
         window.confirmUnreserve = function () {
-            const giftId = state.activeGiftId;
-            if (!giftId || !ensureWritable()) return;
+            const giftId = state.activeGiftId, key = state.activeTakerKey;
+            if (!giftId || !key || !ensureWritable()) return;
             const btn = document.querySelector('#unreserve-modal button[onclick="confirmUnreserve()"]');
 
             return guarded('unreserve', btn, 'Liberando...', async () => {
+                const drop = (data) => {
+                    const list = takersOf(data);
+                    const target = list.find(t => takerKey(t) === key);
+                    if (!target) return null;   // já tinha sido liberado
+                    if (!isHost && state.mode !== 'local' && target.u !== state.uid) throw new AppError('forbidden');
+                    return list.filter(t => t !== target);
+                };
                 try {
                     if (state.mode === 'online') {
                         const ref = docRef('gifts', giftId);
                         await withTimeout(fb.fs.runTransaction(db, async (tx) => {
                             const snap = await tx.get(ref);
                             if (!snap.exists()) throw new AppError('gone');
-                            const data = snap.data();
-                            if (!data.reservedBy) return;   // já estava livre
-                            if (!isHost && data.reservedByUid !== state.uid) throw new AppError('forbidden');
-                            tx.update(ref, { reservedBy: null, reservedByUid: null, reservedAt: null });
+                            const next = drop(snap.data());
+                            if (next) tx.update(ref, reservationFields(next));
                         }), WRITE_TIMEOUT_MS);
                     } else {
                         const g = state.gifts.find(x => x.id === giftId);
-                        if (g) { g.reservedBy = null; g.reservedByUid = null; }
+                        if (g) { const next = drop({ reservations: g.takers }); if (next) g.takers = next; }
                         renderItems();
                     }
                     closeModal('unreserve-modal');
@@ -1205,6 +1423,8 @@
             if (!ensureWritable()) return;
             $('new-item-name').value = '';
             $('new-item-note').value = '';
+            $('new-item-qty').value = '1';
+            $('new-item-price').value = '0';
             showModal('add-item-modal');
             setTimeout(() => $('new-item-name').focus(), 100);
         };
@@ -1219,11 +1439,13 @@
 
             return guarded('add-item', e.target.querySelector('button[type="submit"]'), 'Salvando...', async () => {
                 try {
-                    const item = { name, category, note, order: Date.now(), reservedBy: null, reservedByUid: null, reservedAt: null };
+                    const qty = Math.min(6, Math.max(1, parseInt($('new-item-qty').value, 10) || 1));
+                    const price = parseInt($('new-item-price').value, 10) || 0;
+                    const item = { name, category, note, qty, price, order: Date.now(), reservedBy: null, reservedByUid: null, reservedAt: null };
                     if (state.mode === 'online') {
                         await withTimeout(fb.fs.addDoc(col('gifts'), item), WRITE_TIMEOUT_MS);
                     } else {
-                        state.gifts.push({ id: 'custom-' + Date.now(), ...item });
+                        state.gifts.push(buildGift('custom-' + Date.now(), item));
                         renderItems();
                     }
                     closeModal('add-item-modal');
@@ -1375,22 +1597,25 @@
         }
 
         window.copyAddress = function () {
-            const parts = ['Chá de Casa Nova do Grossi - Às 19:00 - Local: Morada do Campo (próximo ao SESI)'];
-            if (MAPS_URL) parts.push(MAPS_URL);
+            const parts = ['Chá de Casa Nova do Grossi - Às 19:00 - Local: ' + VENUE_NAME + (VENUE_ADDRESS ? ' - ' + VENUE_ADDRESS : ' (' + VENUE_HINT.toLowerCase() + ')')];
+            if (MAPS_LINK) parts.push(MAPS_LINK);
             copyToClipboard(parts.join('\n'), 'Endereço e horário copiados!');
         };
 
         window.copyListSummary = function () {
-            let text = `🏡 *CHÁ DE CASA NOVA DO GROSSI*\n⏰ Às 19:00\n📍 Local: Morada do Campo (próximo ao SESI)\n`;
+            let text = `🏡 *CHÁ DE CASA NOVA DO GROSSI*\n⏰ Às 19:00\n📍 Local: ${VENUE_NAME}${VENUE_ADDRESS ? ' - ' + VENUE_ADDRESS : ' (' + VENUE_HINT.toLowerCase() + ')'}\n`;
+            if (MAPS_LINK) text += `🗺️ Como chegar: ${MAPS_LINK}\n`;
             if (/^https?:$/.test(location.protocol)) text += `\n🔗 Escolha seu presente aqui: ${location.origin}${location.pathname}\n`;
             text += `\n🎁 *LISTA DE PRESENTES:*\n`;
 
-            ['Cozinha', 'Eletroportáteis', 'Quarto', 'Banheiro', 'Lavanderia e Limpeza'].forEach(cat => {
+            CATEGORIES.slice(1).map(c => c.name).forEach(cat => {
                 const catItems = state.gifts.filter(g => g.category === cat);
                 if (catItems.length === 0) return;
                 text += `\n*${cat.toUpperCase()}*\n`;
                 catItems.forEach(item => {
-                    const status = item.reservedBy ? `✅ (${item.reservedBy})` : `⬜ Disponível`;
+                    const names = item.takers.map(t => t.n).join(', ');
+                    const status = isFull(item) ? `✅ (${names})`
+                        : item.takers.length ? `🟡 ${item.takers.length}/${item.qty} (${names})` : `⬜ Disponível`;
                     const note = item.note ? ` [${item.note}]` : '';
                     text += `• ${item.name}${note} — ${status}\n`;
                 });
@@ -1424,7 +1649,7 @@
             const btn = e.target.closest('[data-act]');
             if (!btn) return;
             if (btn.dataset.act === 'reserve') openReserveModal(btn.dataset.id);
-            else if (btn.dataset.act === 'release') openUnreserveModal(btn.dataset.id);
+            else if (btn.dataset.act === 'release') openUnreserveModal(btn.dataset.id, btn.dataset.key);
         });
 
         $('category-filters').addEventListener('click', (e) => {
