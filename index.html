@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chá de Casa Nova do Grossi • 20/12</title>
     <meta name="robots" content="noindex, nofollow">
-    <meta name="description" content="Domingo, 20 de Dezembro às 19:00 • Confirme presença e escolha um presente na lista do Chá de Casa Nova do Grossi.">
+    <meta name="description" content="Domingo, 20 de Dezembro às 19:00 • Confirme presença, libere sua entrada na portaria e escolha um presente.">
     <meta property="og:type" content="website">
     <meta property="og:title" content="🏡 Chá de Casa Nova do Grossi • 20/12">
     <meta property="og:description" content="Domingo, 20/12 às 19:00 • Morada do Campo (Mogi Guaçu). Confirme presença e escolha seu presente.">
@@ -13,13 +13,13 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏡%3C/text%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter & Fraunces (com itálico editorial) -->
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
-    <!-- QRCode.js leve para o Pix Copia e Cola -->
+    <!-- QRCode.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
@@ -64,7 +64,6 @@
             color: #3D2E27;
             -webkit-tap-highlight-color: transparent;
         }
-        /* Textura sutil de papel artesanal no topo */
         .paper-texture {
             background-color: #F6EFE6;
             background-image: radial-gradient(rgba(92, 64, 51, 0.06) 1px, transparent 0);
@@ -85,7 +84,7 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-wood">
 
-    <!-- Barra Superior Fixa (aparece ao rolar a página) -->
+    <!-- Barra Superior Fixa -->
     <div id="sticky-bar" class="fixed top-0 inset-x-0 z-40 bg-cream/90 backdrop-blur-md border-b border-wood/10 shadow-sm -translate-y-full transition-transform duration-300">
         <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -97,7 +96,7 @@
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <button onclick="openRsvpModal()" class="px-3 py-1.5 rounded-xl bg-olive text-white text-xs font-semibold hover:bg-olive-dark transition-colors">
-                    Confirmar
+                    Confirmar / Portaria
                 </button>
                 <button onclick="scrollToPix()" class="px-3 py-1.5 rounded-xl bg-terracotta text-white text-xs font-semibold hover:bg-terracotta-dark transition-colors">
                     Pix
@@ -118,7 +117,7 @@
         <div class="absolute top-12 -left-24 w-64 h-64 rounded-full bg-terracotta/10 blur-3xl pointer-events-none"></div>
 
         <div class="max-w-4xl mx-auto relative z-10 text-center">
-            <!-- Monograma / Selo -->
+            <!-- Monograma -->
             <div class="inline-flex flex-col items-center mb-4">
                 <div class="w-14 h-14 rounded-full bg-white/90 border border-wood/15 shadow-warm flex items-center justify-center mb-2">
                     <span class="font-serif text-2xl font-bold text-terracotta">G</span>
@@ -133,7 +132,7 @@
             </h1>
 
             <p class="text-wood-light text-sm sm:text-base max-w-xl mx-auto mb-6 leading-relaxed">
-                Um novo capítulo começa e sua presença torna tudo mais especial. Escolha um mimo abaixo ou contribua com a vaquinha do nosso cantinho.
+                Um novo capítulo começa e sua presença torna tudo mais especial. Confirme sua presença para liberar seu nome na portaria e escolha um mimo abaixo.
             </p>
 
             <!-- Contagem Regressiva -->
@@ -159,7 +158,6 @@
 
             <!-- Cartões de Data e Local -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 max-w-3xl mx-auto mb-7 text-left">
-                <!-- Card Data e Hora -->
                 <div class="bg-white/95 backdrop-blur-sm p-4 sm:p-5 rounded-3xl border border-wood/10 shadow-warm flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3.5">
                         <div class="w-12 h-12 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center shrink-0">
@@ -178,7 +176,6 @@
                     </a>
                 </div>
 
-                <!-- Card Local -->
                 <div class="bg-white/95 backdrop-blur-sm p-4 sm:p-5 rounded-3xl border border-wood/10 shadow-warm flex items-center justify-between gap-3">
                     <div class="flex items-start gap-3.5 min-w-0">
                         <div class="w-12 h-12 rounded-2xl bg-olive-light text-olive flex items-center justify-center shrink-0 mt-0.5">
@@ -206,8 +203,8 @@
             <!-- Botões de Ação Principais -->
             <div class="flex flex-wrap items-center justify-center gap-3">
                 <button onclick="openRsvpModal()" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-olive hover:bg-olive-dark text-white font-semibold text-sm shadow-warm-lg shadow-olive/20 transition-all active:scale-95">
-                    <i class="ph-fill ph-user-check text-lg"></i>
-                    <span>Confirmar Presença</span>
+                    <i class="ph-fill ph-identification-card text-lg"></i>
+                    <span>Confirmar Presença & Portaria</span>
                     <span id="rsvp-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-white/20 text-white hidden">0</span>
                 </button>
 
@@ -221,9 +218,10 @@
                     <span>Lista p/ WhatsApp</span>
                 </button>
 
-                <button id="btn-add-item" onclick="openAddItemModal()" class="inline-flex items-center justify-center gap-2 px-4 py-3.5 rounded-2xl bg-terracotta-light hover:bg-terracotta/20 text-terracotta-dark font-semibold text-sm transition-all active:scale-95">
-                    <i class="ph-bold ph-plus text-base"></i>
-                    <span>Adicionar Item</span>
+                <!-- Botão exclusivo do Anfitrião -->
+                <button id="btn-host-panel" onclick="openHostModal()" class="hidden inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-wood text-cream font-semibold text-sm shadow-warm-lg transition-all active:scale-95">
+                    <i class="ph-fill ph-crown text-amber-300 text-lg"></i>
+                    <span>Painel do Anfitrião</span>
                 </button>
             </div>
         </div>
@@ -232,7 +230,7 @@
     <!-- Conteúdo Principal -->
     <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
 
-        <!-- Aviso de status (modo de teste / erro / sem internet / anfitrião) -->
+        <!-- Aviso de status -->
         <div id="status-banner" class="hidden" role="status" aria-live="polite">
             <span id="status-banner-msg"></span>
             <button type="button" id="status-banner-retry" class="hidden shrink-0 px-3 py-1.5 rounded-xl bg-white border border-red-300 text-red-800 text-xs font-semibold">Tentar de novo</button>
@@ -256,41 +254,40 @@
                         Contribua com qualquer valor para ajudar na conquista dos itens maiores (<strong class="text-white">geladeira, máquina de lavar, colchão e sofá</strong>). Escolha uma cota rápida para gerar o QR Code e o Copia e Cola:
                     </p>
 
-                    <!-- Sugestões de valores rápidos -->
                     <div class="pt-1">
                         <div class="flex flex-wrap gap-2" id="pix-amount-buttons">
-                            <button type="button" data-amt="10" onclick="selectPixAmount(10)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">
-                                R$ 10
-                            </button>
-                            <button type="button" data-amt="25" onclick="selectPixAmount(25)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">
-                                R$ 25
-                            </button>
-                            <button type="button" data-amt="50" onclick="selectPixAmount(50)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">
-                                R$ 50
-                            </button>
-                            <button type="button" data-amt="75" onclick="selectPixAmount(75)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">
-                                R$ 75
-                            </button>
-                            <button type="button" data-amt="100" onclick="selectPixAmount(100)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">
-                                R$ 100
-                            </button>
-                            <button type="button" data-amt="0" onclick="selectPixAmount(0)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">
-                                Outro valor
-                            </button>
+                            <button type="button" data-amt="10" onclick="selectPixAmount(10)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">R$ 10</button>
+                            <button type="button" data-amt="25" onclick="selectPixAmount(25)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">R$ 25</button>
+                            <button type="button" data-amt="50" onclick="selectPixAmount(50)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">R$ 50</button>
+                            <button type="button" data-amt="75" onclick="selectPixAmount(75)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">R$ 75</button>
+                            <button type="button" data-amt="100" onclick="selectPixAmount(100)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">R$ 100</button>
+                            <button type="button" data-amt="0" onclick="selectPixAmount(0)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">Outro valor</button>
                         </div>
                     </div>
 
-                    <!-- Caixa dinâmica com QR Code quando um valor é selecionado -->
                     <div id="pix-qr-panel" class="hidden mt-3 p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm animate-fade-in">
                         <div class="flex flex-col sm:flex-row items-center gap-4">
                             <div class="bg-white p-2.5 rounded-2xl shrink-0 shadow-md">
                                 <div id="pix-qrcode"></div>
                             </div>
                             <div class="flex-1 min-w-0 text-center sm:text-left space-y-2">
-                                <p id="pix-qr-title" class="text-sm font-bold text-amber-200">Pix Copia e Cola • R$ 50,00</p>
+                                <p id="pix-qr-title" class="text-sm font-bold text-amber-200">Pix Copia e Cola</p>
                                 <p class="text-xs text-cream/80">Aponte a câmera do app do banco ou copie o código abaixo:</p>
                                 <div class="flex items-center gap-2">
                                     <input type="text" id="pix-payload-input" readonly class="w-full px-3 py-2 rounded-xl bg-black/25 border border-white/15 text-[11px] font-mono text-cream/90 focus:outline-none">
                                     <button type="button" onclick="copyCurrentPayload()" class="px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold shrink-0 transition-all active:scale-95">
                                         Copiar
-                         
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-cream text-wood p-5 rounded-3xl shadow-xl lg:w-80 shrink-0 space-y-3.5">
+                    <div>
+                        <div class="flex items-center justify-between text-xs text-wood-light font-medium mb-1.5">
+                            <span>Chave Pix (Celular)</span>
+                            <span class="text-olive-dark font-bold">Matheus V. P. Grossi</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 bg-sand/70 px-3.5 py-3 rounded-2xl border bor
