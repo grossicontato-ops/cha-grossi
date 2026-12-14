@@ -3,24 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chá de Casa Nova do Grossi • 20/12</title>
+    <title>Chá de Casa Nova do Grossi</title>
     <meta name="robots" content="noindex, nofollow">
-    <meta name="description" content="Domingo, 20 de Dezembro às 19:00 • Confirme presença, libere sua entrada na portaria e escolha um presente.">
+    <meta name="description" content="Escolha um presente da lista do Chá de Casa Nova do Grossi — às 19:00.">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="🏡 Chá de Casa Nova do Grossi • 20/12">
-    <meta property="og:description" content="Domingo, 20/12 às 19:00 • Morada do Campo (Mogi Guaçu). Confirme presença e escolha seu presente.">
+    <meta property="og:title" content="🏡 Chá de Casa Nova do Grossi">
+    <meta property="og:description" content="Às 19:00 • Confirme presença e escolha seu presente na lista.">
     <meta name="theme-color" content="#FAF6F0">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🏡%3C/text%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
+    <!-- Google Fonts: Inter & Fraunces para títulos aconchegantes -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Phosphor Icons -->
     <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
-    <!-- QRCode.js -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -41,17 +39,12 @@
                         olive: {
                             DEFAULT: '#5A6E53',
                             dark: '#43533D',
-                            deep: '#293525',
                             light: '#E6ECE4'
                         },
                         wood: {
-                            DEFAULT: '#4E3629',
-                            light: '#846758'
+                            DEFAULT: '#5C4033',
+                            light: '#8A6B5C'
                         }
-                    },
-                    boxShadow: {
-                        warm: '0 10px 30px -5px rgba(78, 54, 41, 0.07)',
-                        'warm-lg': '0 20px 40px -10px rgba(78, 54, 41, 0.12)',
                     }
                 }
             }
@@ -64,271 +57,226 @@
             color: #3D2E27;
             -webkit-tap-highlight-color: transparent;
         }
-        .paper-texture {
-            background-color: #F6EFE6;
-            background-image: radial-gradient(rgba(92, 64, 51, 0.06) 1px, transparent 0);
-            background-size: 20px 20px;
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
         @keyframes fadeIn {
             from { opacity: 0; transform: translateY(8px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        .animate-fade-in { animation: fadeIn 0.25s ease-out forwards; }
-        #pix-qrcode img, #pix-qrcode canvas {
-            margin: 0 auto;
-            border-radius: 0.75rem;
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
         }
     </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-terracotta/20 selection:text-wood">
 
-    <!-- Barra Superior Fixa -->
-    <div id="sticky-bar" class="fixed top-0 inset-x-0 z-40 bg-cream/90 backdrop-blur-md border-b border-wood/10 shadow-sm -translate-y-full transition-transform duration-300">
-        <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center shrink-0 font-serif font-bold text-sm">G</span>
-                <div class="min-w-0">
-                    <p class="text-xs font-bold text-wood truncate">Chá do Grossi • 20/12</p>
-                    <p id="sticky-progress" class="text-[11px] text-olive-dark font-semibold truncate">Carregando lista...</p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-                <button onclick="openRsvpModal()" class="px-3 py-1.5 rounded-xl bg-olive text-white text-xs font-semibold hover:bg-olive-dark transition-colors">
-                    Confirmar / Portaria
-                </button>
-                <button onclick="scrollToPix()" class="px-3 py-1.5 rounded-xl bg-terracotta text-white text-xs font-semibold hover:bg-terracotta-dark transition-colors">
-                    Pix
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- Notificação Toast Flutuante -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 bg-wood text-cream px-5 py-3.5 rounded-2xl shadow-2xl text-sm font-medium transition-all duration-300 max-w-[92vw]">
-        <i id="toast-icon" class="ph-fill ph-check-circle text-lg text-emerald-400 shrink-0"></i>
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2 bg-wood text-cream px-5 py-3 rounded-2xl shadow-xl text-sm font-medium transition-all duration-300 max-w-[90vw]">
+        <i id="toast-icon" class="ph-fill ph-check-circle text-lg text-emerald-400"></i>
         <span id="toast-message">Ação realizada!</span>
     </div>
 
-    <!-- Cabeçalho Editorial / Hero -->
-    <header id="hero-header" class="relative paper-texture pt-10 pb-8 px-4 sm:px-6 border-b border-wood/10 overflow-hidden">
-        <div class="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-olive/10 blur-3xl pointer-events-none"></div>
-        <div class="absolute top-12 -left-24 w-64 h-64 rounded-full bg-terracotta/10 blur-3xl pointer-events-none"></div>
+    <!-- Cabeçalho / Hero -->
+    <header class="relative bg-gradient-to-b from-sand/90 via-cream to-cream pt-8 pb-6 px-4 sm:px-6 border-b border-wood/10 overflow-hidden">
+        <!-- Elementos decorativos sutis -->
+        <div class="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-olive/10 blur-2xl pointer-events-none"></div>
+        <div class="absolute top-10 -left-16 w-40 h-40 rounded-full bg-terracotta/10 blur-2xl pointer-events-none"></div>
 
         <div class="max-w-4xl mx-auto relative z-10 text-center">
-            <!-- Monograma -->
-            <div class="inline-flex flex-col items-center mb-4">
-                <div class="w-14 h-14 rounded-full bg-white/90 border border-wood/15 shadow-warm flex items-center justify-center mb-2">
-                    <span class="font-serif text-2xl font-bold text-terracotta">G</span>
-                </div>
-                <span class="text-[11px] font-bold uppercase tracking-[0.22em] text-olive-dark">
-                    Casa Nova • 2026
-                </span>
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-olive-light text-olive-dark text-xs sm:text-sm font-semibold mb-4 shadow-sm border border-olive/15">
+                <i class="ph-fill ph-house-line text-base"></i>
+                <span>Você está convidado!</span>
             </div>
 
-            <h1 class="font-serif text-4xl sm:text-6xl font-bold text-wood tracking-tight leading-[1.1] mb-3">
-                Chá de Casa Nova <span class="italic font-normal text-terracotta">do Grossi</span>
+            <h1 class="font-serif text-3xl sm:text-5xl font-bold text-wood tracking-tight leading-tight mb-3">
+                Chá de Casa Nova do Grossi
             </h1>
 
-            <p class="text-wood-light text-sm sm:text-base max-w-xl mx-auto mb-6 leading-relaxed">
-                Um novo capítulo começa e sua presença torna tudo mais especial. Confirme sua presença para liberar seu nome na portaria e escolha um mimo abaixo.
+            <p class="text-wood-light text-sm sm:text-base max-w-xl mx-auto mb-6">
+                Venha celebrar essa nova fase com a gente! Escolha um item da lista abaixo para ajudar a montar o cantinho novo.
             </p>
 
-            <!-- Contagem Regressiva -->
-            <div id="countdown-box" class="inline-flex items-center gap-2 sm:gap-3 bg-white/85 backdrop-blur-sm px-4 py-2.5 rounded-2xl border border-wood/10 shadow-warm mb-6">
-                <span class="text-xs font-semibold text-wood-light uppercase tracking-wider hidden sm:inline">Faltam:</span>
-                <div class="flex items-center gap-2 text-center">
-                    <div class="px-2.5 py-1 rounded-xl bg-sand/70 min-w-[46px]">
-                        <span id="cd-days" class="block font-serif font-bold text-base sm:text-lg text-wood leading-none">--</span>
-                        <span class="text-[10px] uppercase text-wood-light font-semibold">dias</span>
+            <!-- Cartões de Data e Local -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto mb-6 text-left">
+                <div class="bg-white/80 backdrop-blur-sm p-4 rounded-2xl border border-wood/10 shadow-sm flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-calendar-heart text-2xl"></i>
                     </div>
-                    <span class="text-wood-light font-bold">:</span>
-                    <div class="px-2.5 py-1 rounded-xl bg-sand/70 min-w-[46px]">
-                        <span id="cd-hours" class="block font-serif font-bold text-base sm:text-lg text-wood leading-none">--</span>
-                        <span class="text-[10px] uppercase text-wood-light font-semibold">hrs</span>
+                    <div>
+                        <p class="text-xs font-medium text-wood-light uppercase tracking-wider">Horário</p>
+                        <p class="text-base sm:text-lg font-bold text-wood">Às 19:00</p>
                     </div>
-                    <span class="text-wood-light font-bold">:</span>
-                    <div class="px-2.5 py-1 rounded-xl bg-sand/70 min-w-[46px]">
-                        <span id="cd-mins" class="block font-serif font-bold text-base sm:text-lg text-wood leading-none">--</span>
-                        <span class="text-[10px] uppercase text-wood-light font-semibold">min</span>
+                </div>
+
+                <div class="bg-white/80 backdrop-blur-sm p-4 rounded-2xl border border-wood/10 shadow-sm flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div class="w-11 h-11 rounded-xl bg-olive-light text-olive flex items-center justify-center shrink-0">
+                            <i class="ph-fill ph-map-pin text-2xl"></i>
+                        </div>
+                        <div class="truncate">
+                            <p class="text-xs font-medium text-wood-light uppercase tracking-wider">Onde</p>
+                            <p id="venue-name" class="text-sm sm:text-base font-bold text-wood truncate">Morada do Campo</p>
+                            <p id="venue-sub" class="text-xs text-wood-light truncate">Próximo ao SESI</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                    <a id="venue-map-link" href="#" target="_blank" rel="noopener" title="Como chegar" class="hidden p-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white transition-colors shrink-0 active:scale-95 items-center gap-1.5 text-xs font-semibold">
+                        <i class="ph-bold ph-navigation-arrow text-lg"></i><span class="hidden sm:inline">Como chegar</span>
+                    </a>
+                    <button onclick="copyAddress()" title="Copiar endereço" class="p-2.5 rounded-xl bg-sand/70 hover:bg-sand text-wood transition-colors shrink-0 active:scale-95">
+                        <i class="ph ph-copy text-lg"></i>
+                    </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Cartões de Data e Local -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 max-w-3xl mx-auto mb-7 text-left">
-                <div class="bg-white/95 backdrop-blur-sm p-4 sm:p-5 rounded-3xl border border-wood/10 shadow-warm flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-12 h-12 rounded-2xl bg-terracotta-light text-terracotta flex items-center justify-center shrink-0">
-                            <i class="ph-fill ph-calendar-heart text-2xl"></i>
-                        </div>
-                        <div>
-                            <p class="text-[11px] font-bold text-wood-light uppercase tracking-wider">Quando</p>
-                            <p class="text-base sm:text-lg font-bold text-wood leading-tight">Domingo, 20 de Dezembro</p>
-                            <p class="text-xs font-semibold text-terracotta-dark mt-0.5">Às 19:00</p>
-                        </div>
+            <!-- Cadastro na portaria -->
+            <div id="portaria-card" class="mb-4 p-4 sm:p-5 rounded-2xl border border-terracotta/30 bg-terracotta-light/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-left">
+                <div class="flex items-start gap-3.5 min-w-0">
+                    <div class="w-11 h-11 rounded-xl bg-white text-terracotta flex items-center justify-center shrink-0">
+                        <i class="ph-fill ph-identification-card text-2xl"></i>
                     </div>
-                    <a id="calendar-link" href="#" target="_blank" rel="noopener" title="Salvar na Agenda"
-                        class="px-3 py-2 rounded-xl bg-sand/70 hover:bg-sand text-wood text-xs font-semibold transition-colors shrink-0 flex items-center gap-1.5 active:scale-95">
-                        <i class="ph-bold ph-calendar-plus text-base text-terracotta"></i>
-                        <span class="hidden sm:inline">Agenda</span>
-                    </a>
-                </div>
-
-                <div class="bg-white/95 backdrop-blur-sm p-4 sm:p-5 rounded-3xl border border-wood/10 shadow-warm flex items-center justify-between gap-3">
-                    <div class="flex items-start gap-3.5 min-w-0">
-                        <div class="w-12 h-12 rounded-2xl bg-olive-light text-olive flex items-center justify-center shrink-0 mt-0.5">
-                            <i class="ph-fill ph-map-pin text-2xl"></i>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-[11px] font-bold text-wood-light uppercase tracking-wider">Onde</p>
-                            <p id="venue-name" class="text-base font-bold text-wood leading-tight">Morada do Campo</p>
-                            <p id="venue-sub" class="text-xs text-wood-light mt-0.5 leading-snug">Próximo ao SESI • R. José Roberto Assenço, 400 - Jardim Novo II, Mogi Guaçu - SP</p>
-                        </div>
-                    </div>
-                    <div class="flex flex-col sm:flex-row items-center gap-1.5 shrink-0">
-                        <a id="venue-map-link" href="#" target="_blank" rel="noopener" title="Abrir no Google Maps"
-                            class="p-2.5 rounded-xl bg-olive hover:bg-olive-dark text-white transition-colors active:scale-95 flex items-center gap-1 text-xs font-semibold">
-                            <i class="ph-bold ph-navigation-arrow text-base"></i>
-                        </a>
-                        <button onclick="copyAddress()" title="Copiar endereço"
-                            class="p-2.5 rounded-xl bg-sand/70 hover:bg-sand text-wood transition-colors active:scale-95">
-                            <i class="ph ph-copy text-base"></i>
-                        </button>
+                    <div>
+                        <p class="text-xs font-semibold text-terracotta-dark uppercase tracking-wider">Importante • Portaria do condomínio</p>
+                        <p class="text-sm sm:text-base font-bold text-wood">Cadastre quem vai para liberar a entrada</p>
+                        <p id="portaria-text" class="text-xs sm:text-sm text-wood-light mt-0.5">Informe nome completo e RG de todas as pessoas, inclusive acompanhantes. Preencha até <strong class="text-wood">sexta-feira, às 16:00</strong>.</p>
                     </div>
                 </div>
+                <a id="portaria-link" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm shadow-md shadow-terracotta/20 transition-all active:scale-95 shrink-0">
+                    <i class="ph-bold ph-arrow-square-out text-lg"></i>
+                    <span>Preencher formulário</span>
+                </a>
             </div>
 
             <!-- Botões de Ação Principais -->
             <div class="flex flex-wrap items-center justify-center gap-3">
-                <button onclick="openRsvpModal()" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-olive hover:bg-olive-dark text-white font-semibold text-sm shadow-warm-lg shadow-olive/20 transition-all active:scale-95">
-                    <i class="ph-fill ph-identification-card text-lg"></i>
-                    <span>Confirmar Presença & Portaria</span>
+                <button onclick="openRsvpModal()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-olive hover:bg-olive-dark text-white font-semibold text-sm shadow-md shadow-olive/20 transition-all active:scale-95">
+                    <i class="ph-fill ph-user-check text-lg"></i>
+                    <span>Confirmar Presença</span>
                     <span id="rsvp-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-white/20 text-white hidden">0</span>
                 </button>
 
-                <button onclick="scrollToPix()" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm shadow-warm-lg shadow-terracotta/20 transition-all active:scale-95">
+                <button onclick="scrollToPix()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm shadow-md shadow-terracotta/20 transition-all active:scale-95">
                     <i class="ph-fill ph-qr-code text-lg"></i>
                     <span>Presentear via Pix</span>
                 </button>
 
-                <button onclick="copyListSummary()" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-white hover:bg-sand/60 text-wood border border-wood/15 font-semibold text-sm shadow-warm transition-all active:scale-95">
+                <button onclick="copyListSummary()" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white hover:bg-sand/60 text-wood border border-wood/15 font-semibold text-sm shadow-sm transition-all active:scale-95">
                     <i class="ph-fill ph-whatsapp-logo text-lg text-emerald-600"></i>
-                    <span>Lista p/ WhatsApp</span>
+                    <span>Copiar Lista p/ WhatsApp</span>
                 </button>
 
-                <!-- Botão exclusivo do Anfitrião -->
-                <button id="btn-host-panel" onclick="openHostModal()" class="hidden inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-wood text-cream font-semibold text-sm shadow-warm-lg transition-all active:scale-95">
-                    <i class="ph-fill ph-crown text-amber-300 text-lg"></i>
-                    <span>Painel do Anfitrião</span>
+                <button id="btn-add-item" onclick="openAddItemModal()" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-terracotta-light hover:bg-terracotta/20 text-terracotta-dark font-semibold text-sm transition-all active:scale-95">
+                    <i class="ph-bold ph-plus text-base"></i>
+                    <span>Adicionar Item</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Conteúdo Principal -->
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-        <!-- Aviso de status -->
+        <!-- Aviso de status (modo de teste / erro / sem internet) -->
         <div id="status-banner" class="hidden" role="status" aria-live="polite">
             <span id="status-banner-msg"></span>
             <button type="button" id="status-banner-retry" class="hidden shrink-0 px-3 py-1.5 rounded-xl bg-white border border-red-300 text-red-800 text-xs font-semibold">Tentar de novo</button>
         </div>
 
-        <!-- Seção VIP Escura: Presentear via Pix / Vaquinha -->
-        <section id="pix-section" class="bg-olive-deep text-cream rounded-3xl p-6 sm:p-8 shadow-warm-lg mb-8 relative overflow-hidden">
-            <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-terracotta/20 blur-3xl pointer-events-none"></div>
-            <div class="absolute -left-12 -bottom-12 w-48 h-48 rounded-full bg-olive/30 blur-2xl pointer-events-none"></div>
+        <!-- Seção Destacada: Presentear via Pix / Vaquinha para Eletros Maiores -->
+        <section id="pix-section" class="bg-gradient-to-br from-white via-cream to-sand/60 rounded-3xl p-5 sm:p-7 border border-terracotta/25 shadow-sm mb-6 relative overflow-hidden">
+            <div class="absolute -right-8 -bottom-8 w-36 h-36 rounded-full bg-terracotta/10 blur-xl pointer-events-none"></div>
 
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-7 relative z-10">
-                <div class="space-y-3 max-w-xl">
-                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-amber-200 text-xs font-bold uppercase tracking-wider border border-white/10">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
+                <div class="space-y-2.5 max-w-xl">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-terracotta-light text-terracotta-dark text-xs font-bold uppercase tracking-wider">
                         <i class="ph-fill ph-sparkle"></i>
-                        <span>Vaquinha para Eletros & Móveis</span>
+                        <span>Vaquinha para Eletros Maiores</span>
                     </div>
-                    <h2 class="font-serif text-2xl sm:text-4xl font-bold text-cream leading-tight">
-                        Prefere presentear <span class="italic font-normal text-amber-200">via Pix?</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-wood leading-tight">
+                        Prefere presentear via Pix?
                     </h2>
-                    <p class="text-sm text-cream/80 leading-relaxed">
-                        Contribua com qualquer valor para ajudar na conquista dos itens maiores (<strong class="text-white">geladeira, máquina de lavar, colchão e sofá</strong>). Escolha uma cota rápida para gerar o QR Code e o Copia e Cola:
+                    <p class="text-sm text-wood-light leading-relaxed">
+                        Se preferir contribuir com qualquer valor para ajudar na compra dos itens maiores (<strong>geladeira, máquina de lavar, colchão e sofá</strong>), você pode enviar um Pix direto para o <strong>Grossi (Matheus Vicente Pereira Grossi)</strong>:
                     </p>
 
+                    <!-- Sugestões de valores rápidos -->
                     <div class="pt-1">
-                        <div class="flex flex-wrap gap-2" id="pix-amount-buttons">
-                            <button type="button" data-amt="10" onclick="selectPixAmount(10)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">R$ 10</button>
-                            <button type="button" data-amt="25" onclick="selectPixAmount(25)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">R$ 25</button>
-                            <button type="button" data-amt="50" onclick="selectPixAmount(50)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">R$ 50</button>
-                            <button type="button" data-amt="75" onclick="selectPixAmount(75)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">R$ 75</button>
-                            <button type="button" data-amt="100" onclick="selectPixAmount(100)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">R$ 100</button>
-                            <button type="button" data-amt="0" onclick="selectPixAmount(0)" class="pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">Outro valor</button>
-                        </div>
-                    </div>
-
-                    <div id="pix-qr-panel" class="hidden mt-3 p-4 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm animate-fade-in">
-                        <div class="flex flex-col sm:flex-row items-center gap-4">
-                            <div class="bg-white p-2.5 rounded-2xl shrink-0 shadow-md">
-                                <div id="pix-qrcode"></div>
-                            </div>
-                            <div class="flex-1 min-w-0 text-center sm:text-left space-y-2">
-                                <p id="pix-qr-title" class="text-sm font-bold text-amber-200">Pix Copia e Cola</p>
-                                <p class="text-xs text-cream/80">Aponte a câmera do app do banco ou copie o código abaixo:</p>
-                                <div class="flex items-center gap-2">
-                                    <input type="text" id="pix-payload-input" readonly class="w-full px-3 py-2 rounded-xl bg-black/25 border border-white/15 text-[11px] font-mono text-cream/90 focus:outline-none">
-                                    <button type="button" onclick="copyCurrentPayload()" class="px-3.5 py-2 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold shrink-0 transition-all active:scale-95">
-                                        Copiar
-                                    </button>
-                                </div>
-                            </div>
+                        <p class="text-xs font-semibold text-wood-light mb-2">Toque num valor para copiar o código Pix "Copia e Cola" já com o valor:</p>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="selectPixAmount(10)" class="pix-amount-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-terracotta-light text-wood hover:text-terracotta-dark border border-wood/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">
+                                R$ 10
+                            </button>
+                            <button type="button" onclick="selectPixAmount(25)" class="pix-amount-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-terracotta-light text-wood hover:text-terracotta-dark border border-wood/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">
+                                R$ 25
+                            </button>
+                            <button type="button" onclick="selectPixAmount(50)" class="pix-amount-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-terracotta-light text-wood hover:text-terracotta-dark border border-wood/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">
+                                R$ 50
+                            </button>
+                            <button type="button" onclick="selectPixAmount(75)" class="pix-amount-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-terracotta-light text-wood hover:text-terracotta-dark border border-wood/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">
+                                R$ 75
+                            </button>
+                            <button type="button" onclick="selectPixAmount(100)" class="pix-amount-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-terracotta-light text-wood hover:text-terracotta-dark border border-wood/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">
+                                R$ 100
+                            </button>
+                            <button type="button" onclick="selectPixAmount(0)" class="pix-amount-btn px-3.5 py-1.5 rounded-xl bg-white hover:bg-terracotta-light text-wood hover:text-terracotta-dark border border-wood/15 text-xs sm:text-sm font-semibold transition-all active:scale-95">
+                                Outro valor (só a chave)
+                            </button>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-cream text-wood p-5 rounded-3xl shadow-xl lg:w-80 shrink-0 space-y-3.5">
+                <!-- Box da Chave Pix + Ações -->
+                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-wood/15 shadow-sm lg:w-80 shrink-0 space-y-3">
                     <div>
-                        <div class="flex items-center justify-between text-xs text-wood-light font-medium mb-1.5">
+                        <div class="flex items-center justify-between text-xs text-wood-light font-medium mb-1">
                             <span>Chave Pix (Celular)</span>
-                            <span class="text-olive-dark font-bold">Matheus V. P. Grossi</span>
+                            <span class="text-olive-dark font-semibold">Matheus V. P. Grossi</span>
                         </div>
-                        <div class="flex items-center justify-between gap-2 bg-sand/70 px-3.5 py-3 rounded-2xl border border-wood/10">
-                            <span id="pix-key-display" class="font-mono font-bold text-base text-wood select-all">19 998085864</span>
-                            <button type="button" id="btn-copy-pix" onclick="copyPixKey()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold transition-all active:scale-95 shrink-0">
+                        <div class="flex items-center justify-between gap-2 bg-sand/60 px-3.5 py-2.5 rounded-xl border border-wood/10">
+                            <span id="pix-key-display" class="font-mono font-bold text-base sm:text-lg text-wood select-all">19 998085864</span>
+                            <button type="button" id="btn-copy-pix" onclick="copyPixKey()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold transition-all active:scale-95 shrink-0">
                                 <i id="icon-copy-pix" class="ph-bold ph-copy"></i>
                                 <span id="text-copy-pix">Copiar</span>
                             </button>
                         </div>
                     </div>
 
-                    <button type="button" onclick="openPixNoteModal()" class="w-full py-3 px-4 rounded-2xl bg-olive hover:bg-olive-dark text-white font-semibold text-xs sm:text-sm transition-all active:scale-95 flex items-center justify-center gap-2 shadow-sm">
+                    <button type="button" onclick="openPixNoteModal()" class="w-full py-2.5 px-4 rounded-xl bg-olive-light hover:bg-olive text-olive-dark hover:text-white font-semibold text-xs sm:text-sm transition-all active:scale-95 flex items-center justify-center gap-2">
                         <i class="ph-fill ph-chat-teardrop-text text-base"></i>
-                        <span>Deixar recado no mural</span>
+                        <span>Deixar recado / registrar Pix</span>
                     </button>
                 </div>
             </div>
 
-            <!-- Mural de Recados -->
-            <div id="pix-wall-container" class="mt-6 pt-5 border-t border-white/15 hidden relative z-10">
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-bold uppercase tracking-wider text-amber-200 flex items-center gap-1.5">
+            <!-- Mural de Recados / Contribuições Pix em Tempo Real -->
+            <div id="pix-wall-container" class="mt-5 pt-4 border-t border-wood/10 hidden">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-bold uppercase tracking-wider text-wood-light flex items-center gap-1.5">
                         <i class="ph-fill ph-heart text-terracotta"></i>
                         Mural de Carinho & Contribuições
                     </span>
-                    <span id="pix-wall-count" class="text-xs font-semibold text-cream/70">0 recados</span>
+                    <span id="pix-wall-count" class="text-xs font-semibold text-wood-light">0 recados</span>
                 </div>
-                <div id="pix-wall-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                <div id="pix-wall-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                    <!-- Recados via JS -->
+                </div>
             </div>
         </section>
 
         <!-- Barra de Progresso -->
-        <section class="bg-white rounded-3xl p-5 border border-wood/10 shadow-warm mb-6">
-            <div class="flex items-center justify-between gap-4 mb-2.5">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center">
-                        <i class="ph-fill ph-gift text-lg"></i>
-                    </div>
-                    <span class="font-bold text-wood text-sm sm:text-base">Progresso da Lista</span>
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-wood/10 shadow-sm mb-6">
+            <div class="flex items-center justify-between gap-4 mb-2">
+                <div class="flex items-center gap-2">
+                    <i class="ph-fill ph-gift text-terracotta text-xl"></i>
+                    <span class="font-semibold text-wood text-sm sm:text-base">Progresso dos Presentes</span>
                 </div>
-                <span id="progress-text" class="text-xs sm:text-sm font-bold text-olive-dark bg-olive-light px-3 py-1 rounded-full">Carregando...</span>
+                <span id="progress-text" class="text-sm font-bold text-olive-dark">Carregando...</span>
             </div>
             <div class="w-full h-3 bg-sand rounded-full overflow-hidden">
                 <div id="progress-bar" class="h-full bg-gradient-to-r from-terracotta to-olive rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -336,31 +284,41 @@
         </section>
 
         <!-- Filtros e Busca -->
-        <section class="space-y-3.5 mb-6">
-            <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <section class="space-y-4 mb-6">
+            <!-- Categorias com scroll horizontal no mobile -->
+            <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <!-- Preenchido via JS -->
+            </div>
 
-            <div class="flex flex-col md:flex-row gap-3">
+            <!-- Busca e Status -->
+            <div class="flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-1">
                     <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-wood-light text-lg"></i>
                     <input type="text" id="search-input" placeholder="Buscar presente na lista..." oninput="renderItems()"
-                        class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-wood/10 shadow-warm text-sm text-wood placeholder:text-wood-light/70 focus:outline-none focus:ring-2 focus:ring-terracotta/40 transition-all">
+                        class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-wood/15 text-sm text-wood placeholder:text-wood-light/70 focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition-all">
                 </div>
 
-                <div class="flex rounded-2xl bg-sand/80 p-1 border border-wood/10 overflow-x-auto no-scrollbar shrink-0">
-                    <button onclick="setStatusFilter('all')" id="status-all" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-wood shadow-sm transition-all whitespace-nowrap">Todos</button>
-                    <button onclick="setStatusFilter('available')" id="status-available" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap">Disponíveis</button>
-                    <button onclick="setStatusFilter('reserved')" id="status-reserved" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap">Já escolhidos</button>
-                    <button onclick="setStatusFilter('mine')" id="status-mine" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap">Minhas escolhas</button>
+                <div class="flex rounded-xl bg-sand/70 p-1 border border-wood/10 shrink-0">
+                    <button onclick="setStatusFilter('all')" id="status-all" class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-wood shadow-sm transition-all">
+                        Todos
+                    </button>
+                    <button onclick="setStatusFilter('available')" id="status-available" class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-wood-light hover:text-wood transition-all">
+                        Disponíveis
+                    </button>
+                    <button onclick="setStatusFilter('reserved')" id="status-reserved" class="flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-wood-light hover:text-wood transition-all">
+                        Já escolhidos
+                    </button>
                 </div>
             </div>
 
+            <!-- Filtro de preço -->
             <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                <span class="text-xs font-semibold text-wood-light shrink-0"><i class="ph ph-tag"></i> Faixa:</span>
-                <div class="flex rounded-2xl bg-sand/80 p-1 border border-wood/10 shrink-0">
-                    <button onclick="setPriceFilter(0)" id="price-0" class="px-3 py-1 rounded-xl text-xs font-semibold bg-white text-wood shadow-sm transition-all whitespace-nowrap">Qualquer</button>
-                    <button onclick="setPriceFilter(1)" id="price-1" class="px-3 py-1 rounded-xl text-xs font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap">até R$ 50</button>
-                    <button onclick="setPriceFilter(2)" id="price-2" class="px-3 py-1 rounded-xl text-xs font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap">até R$ 100</button>
-                    <button onclick="setPriceFilter(3)" id="price-3" class="px-3 py-1 rounded-xl text-xs font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap">até R$ 200</button>
+                <span class="text-xs font-semibold text-wood-light shrink-0"><i class="ph ph-tag"></i> Preço:</span>
+                <div class="flex rounded-xl bg-sand/70 p-1 border border-wood/10 shrink-0">
+                    <button onclick="setPriceFilter(0)" id="price-0" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-wood shadow-sm transition-all whitespace-nowrap">Qualquer</button>
+                    <button onclick="setPriceFilter(1)" id="price-1" class="px-3 py-1.5 rounded-lg text-xs font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap">até R$ 50</button>
+                    <button onclick="setPriceFilter(2)" id="price-2" class="px-3 py-1.5 rounded-lg text-xs font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap">até R$ 100</button>
+                    <button onclick="setPriceFilter(3)" id="price-3" class="px-3 py-1.5 rounded-lg text-xs font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap">até R$ 200</button>
                 </div>
             </div>
         </section>
@@ -372,10 +330,12 @@
         </div>
 
         <!-- Grid de Presentes -->
-        <section id="gifts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 hidden"></section>
+        <section id="gifts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 hidden">
+            <!-- Cards gerados via JS -->
+        </section>
 
         <!-- Estado Vazio -->
-        <div id="empty-state" class="hidden py-14 text-center bg-white/80 rounded-3xl border border-dashed border-wood/20 px-4">
+        <div id="empty-state" class="hidden py-14 text-center bg-white/60 rounded-3xl border border-dashed border-wood/20 px-4">
             <i class="ph ph-package text-4xl text-wood-light/60 mb-2"></i>
             <h3 class="font-semibold text-wood text-base">Nenhum presente encontrado</h3>
             <p class="text-wood-light text-sm mt-1">Tente limpar os filtros ou buscar por outro termo.</p>
@@ -384,12 +344,8 @@
     </main>
 
     <!-- Rodapé -->
-    <footer class="py-7 px-4 text-center text-xs text-wood-light border-t border-wood/10 bg-sand/40">
-        <p class="font-semibold text-wood">Chá de Casa Nova do Grossi</p>
-        <p class="mt-1">Domingo, 20 de Dezembro de 2026 às 19:00 • Morada do Campo, Mogi Guaçu - SP</p>
-        <button onclick="unlockHostPrompt()" title="Área do Anfitrião" class="mt-3 inline-flex items-center gap-1 text-[11px] text-wood-light/60 hover:text-wood transition-colors">
-            <i class="ph ph-lock-key"></i> Acesso do Anfitrião
-        </button>
+    <footer class="py-6 px-4 text-center text-xs text-wood-light border-t border-wood/10 bg-sand/30">
+        <p>Chá de Casa Nova do Grossi • 19:00 • Morada do Campo</p>
     </footer>
 
     <!-- MODAL 1: Escolher Presente -->
@@ -431,7 +387,7 @@
         </div>
     </div>
 
-    <!-- MODAL 2: Desmarcar Presente -->
+    <!-- MODAL 2: Desmarcar Presente (Confirmação) -->
     <div id="unreserve-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-wood/50 backdrop-blur-sm">
         <div class="bg-cream w-full max-w-sm rounded-3xl p-6 shadow-2xl border border-wood/10 animate-fade-in">
             <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
@@ -452,17 +408,79 @@
         </div>
     </div>
 
-    <!-- MODAL 3: Confirmar Presença + Dados da Portaria -->
-    <div id="rsvp-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-wood/50 backdrop-blur-sm">
-        <div class="bg-cream w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-wood/10 animate-fade-in max-h-[92vh] flex flex-col">
-            <div class="flex items-center justify-between mb-3 shrink-0">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-10 h-10 rounded-xl bg-olive-light text-olive flex items-center justify-center">
-                        <i class="ph-fill ph-identification-card text-xl"></i>
+    <!-- MODAL 3: Adicionar Novo Item (Anfitrião) -->
+    <div id="add-item-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-wood/50 backdrop-blur-sm">
+        <div class="bg-cream w-full max-w-md rounded-3xl p-6 shadow-2xl border border-wood/10 animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-serif text-xl font-bold text-wood">Adicionar Novo Presente</h3>
+                <button onclick="closeModal('add-item-modal')" class="p-2 rounded-xl text-wood-light hover:bg-sand transition-colors">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAddNewItem(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-wood mb-1">Nome do presente *</label>
+                    <input type="text" id="new-item-name" required maxlength="60" placeholder="Ex: Sanduicheira elétrica"
+                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-terracotta">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-wood mb-1">Categoria *</label>
+                    <select id="new-item-category" class="w-full px-4 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-terracotta">
+                        <option value="Cozinha">Cozinha</option>
+                        <option value="Eletroportáteis">Eletroportáteis</option>
+                        <option value="Quarto">Quarto</option>
+                        <option value="Banheiro e Lavanderia">Banheiro e Lavanderia</option>
+                        <option value="Barzinho">Barzinho</option>
+                        <option value="Sala e Utilidades">Sala e Utilidades</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-semibold text-wood mb-1">Vagas</label>
+                        <select id="new-item-qty" class="w-full px-3 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-terracotta">
+                            <option value="1">1 pessoa</option><option value="2">2 pessoas</option><option value="3">3 pessoas</option><option value="4">4 pessoas</option>
+                        </select>
                     </div>
                     <div>
-                        <h3 class="font-serif text-xl font-bold text-wood">Confirmar Presença & Portaria</h3>
-                        <p class="text-xs text-wood-light">Domingo, 20/12/26 às 19:00 • Morada do Campo</p>
+                        <label class="block text-sm font-semibold text-wood mb-1">Preço aprox.</label>
+                        <select id="new-item-price" class="w-full px-3 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-terracotta">
+                            <option value="0">Não informar</option><option value="1">até R$ 50</option><option value="2">R$ 50 a 100</option><option value="3">R$ 100 a 200</option><option value="4">acima de R$ 200</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-wood mb-1">Observação / Sugestão (opcional)</label>
+                    <input type="text" id="new-item-note" maxlength="80" placeholder="Ex: 110V ou cor preta/inox"
+                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-terracotta">
+                </div>
+
+                <div class="flex items-center justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('add-item-modal')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-wood-light hover:bg-sand transition-colors">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold shadow-md transition-all active:scale-95">
+                        Salvar na Lista
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Confirmar Presença (RSVP) -->
+    <div id="rsvp-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-wood/50 backdrop-blur-sm">
+        <div class="bg-cream w-full max-w-md rounded-3xl p-6 shadow-2xl border border-wood/10 animate-fade-in max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-olive-light text-olive flex items-center justify-center">
+                        <i class="ph-fill ph-confetti text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-wood">Confirmar Presença</h3>
+                        <p class="text-xs text-wood-light">Às 19:00</p>
                     </div>
                 </div>
                 <button onclick="closeModal('rsvp-modal')" class="p-2 rounded-xl text-wood-light hover:bg-sand transition-colors">
@@ -470,37 +488,18 @@
                 </button>
             </div>
 
-            <div class="overflow-y-auto pr-1 space-y-4">
-                <div class="bg-olive-light/60 border border-olive/20 rounded-2xl p-3 text-xs text-olive-dark flex items-start gap-2">
-                    <i class="ph-fill ph-shield-check text-base shrink-0 mt-0.5"></i>
-                    <span>Preencha seu documento e placa para deixarmos sua entrada autorizada na portaria do condomínio. <strong>Esses dados ficam visíveis apenas para o anfitrião.</strong></span>
+            <p class="text-xs text-wood bg-terracotta-light/60 border border-terracotta/20 rounded-xl px-3 py-2 mb-3 flex gap-2"><i class="ph-fill ph-identification-card text-base shrink-0 text-terracotta"></i><span id="rsvp-portaria-note">Não esqueça o <a class="portaria-anchor underline font-semibold" href="#" target="_blank" rel="noopener">cadastro da portaria</a> (nome completo e RG), até sexta às 16:00.</span></p>
+
+            <form onsubmit="handleRsvpSubmit(event)" class="space-y-3 mb-5">
+                <div>
+                    <label class="block text-xs font-semibold text-wood mb-1">Seu nome completo *</label>
+                    <input type="text" id="rsvp-name" required maxlength="45" placeholder="Digite seu nome"
+                        class="w-full px-4 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-olive">
                 </div>
-
-                <div id="rsvp-existing-hint" class="hidden px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium"></div>
-
-                <form onsubmit="handleRsvpSubmit(event)" class="space-y-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-wood mb-1">Seu nome completo *</label>
-                        <input type="text" id="rsvp-name" required maxlength="45" placeholder="Ex: Carlos Eduardo Silva"
-                            class="w-full px-4 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-olive">
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-semibold text-wood mb-1">RG ou CPF (p/ portaria) *</label>
-                            <input type="text" id="rsvp-doc" required maxlength="25" placeholder="Ex: 12.345.678-9"
-                                class="w-full px-4 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-olive">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-semibold text-wood mb-1">Placa do veículo (se vier de carro)</label>
-                            <input type="text" id="rsvp-plate" maxlength="15" placeholder="Ex: ABC-1D23 (ou a pé/Uber)"
-                                class="w-full px-4 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood uppercase focus:outline-none focus:ring-2 focus:ring-olive">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-wood mb-1">Quantas pessoas no total (contando você) *</label>
-                        <select id="rsvp-guests-count" onchange="toggleCompanionsField()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-olive">
+                <div class="flex gap-2">
+                    <div class="flex-1">
+                        <label class="block text-xs font-semibold text-wood mb-1">Quantas pessoas (contando você)</label>
+                        <select id="rsvp-guests-count" class="w-full px-3 py-2.5 rounded-xl bg-white border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-olive">
                             <option value="1">1 pessoa (só eu)</option>
                             <option value="2">2 pessoas</option>
                             <option value="3">3 pessoas</option>
@@ -509,33 +508,28 @@
                             <option value="6">6 pessoas</option>
                         </select>
                     </div>
-
-                    <div id="companions-wrapper" class="hidden">
-                        <label class="block text-xs font-semibold text-wood mb-1">Nome e RG/CPF dos acompanhantes (p/ portaria)</label>
-                        <textarea id="rsvp-companions" rows="2" maxlength="250" placeholder="Ex: Maria Silva (RG 98.765.432-1), Pedro (criança)"
-                            class="w-full px-4 py-2 rounded-xl bg-white border border-wood/20 text-xs sm:text-sm text-wood focus:outline-none focus:ring-2 focus:ring-olive resize-none"></textarea>
+                    <div class="flex items-end">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-olive hover:bg-olive-dark text-white text-sm font-semibold shadow-sm transition-all active:scale-95 h-[42px]">
+                            Confirmar
+                        </button>
                     </div>
+                </div>
+            </form>
 
-                    <button type="submit" id="btn-submit-rsvp" class="w-full py-3 rounded-xl bg-olive hover:bg-olive-dark text-white text-sm font-semibold shadow-sm transition-all active:scale-95">
-                        Confirmar Presença e Liberar Portaria
-                    </button>
-                </form>
-
-                <!-- Lista Pública de Confirmados (apenas nomes) -->
-                <div class="border-t border-wood/10 pt-3">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-wood-light">Presenças Confirmadas</span>
-                        <span id="rsvp-total-people" class="text-xs font-bold text-olive bg-olive-light px-2.5 py-0.5 rounded-full">0 pessoas</span>
-                    </div>
-                    <div id="rsvp-list" class="space-y-1.5 max-h-36 overflow-y-auto text-sm">
-                        <p class="text-xs text-wood-light italic">Seja o primeiro a confirmar presença!</p>
-                    </div>
+            <!-- Lista de Confirmados -->
+            <div class="border-t border-wood/10 pt-4 flex-1 overflow-hidden flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-wood-light">Presenças Confirmadas</span>
+                    <span id="rsvp-total-people" class="text-xs font-bold text-olive bg-olive-light px-2.5 py-0.5 rounded-full">0 pessoas</span>
+                </div>
+                <div id="rsvp-list" class="overflow-y-auto space-y-1.5 pr-1 max-h-48 text-sm">
+                    <p class="text-xs text-wood-light italic">Seja o primeiro a confirmar presença!</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- MODAL 4: Registrar Recado / Contribuição Pix -->
+    <!-- MODAL 5: Registrar Recado / Contribuição Pix -->
     <div id="pix-note-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-wood/50 backdrop-blur-sm">
         <div class="bg-cream w-full max-w-md rounded-3xl p-6 shadow-2xl border border-wood/10 animate-fade-in">
             <div class="flex items-center justify-between mb-4">
@@ -589,155 +583,13 @@
         </div>
     </div>
 
-    <!-- MODAL 5: PAINEL COMPLETO DO ANFITRIÃO -->
-    <div id="host-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-wood/60 backdrop-blur-sm">
-        <div class="bg-cream w-full max-w-4xl rounded-3xl shadow-2xl border border-wood/15 animate-fade-in max-h-[92vh] flex flex-col overflow-hidden">
-            <!-- Topo do Painel -->
-            <div class="bg-wood text-cream px-6 py-4 flex items-center justify-between shrink-0">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-amber-400/20 text-amber-300 flex items-center justify-center">
-                        <i class="ph-fill ph-crown text-2xl"></i>
-                    </div>
-                    <div>
-                        <h3 class="font-serif text-xl font-bold">Painel do Anfitrião</h3>
-                        <p class="text-xs text-cream/75">Gerencie presentes, pausas e lista da portaria</p>
-                    </div>
-                </div>
-                <button onclick="closeModal('host-modal')" class="p-2 rounded-xl text-cream/80 hover:bg-white/10 transition-colors">
-                    <i class="ph-bold ph-x text-lg"></i>
-                </button>
-            </div>
-
-            <!-- Navegação por Abas -->
-            <div class="flex border-b border-wood/10 bg-sand/50 px-4 pt-2 gap-2 shrink-0 overflow-x-auto no-scrollbar">
-                <button type="button" onclick="switchHostTab('portaria')" id="htab-portaria" class="px-4 py-2.5 rounded-t-2xl text-xs sm:text-sm font-bold bg-cream text-wood border-t border-x border-wood/10 flex items-center gap-2 whitespace-nowrap">
-                    <i class="ph-fill ph-shield-check text-olive"></i>
-                    <span>Convidados & Portaria</span>
-                    <span id="host-rsvp-count" class="px-2 py-0.5 text-[11px] rounded-full bg-olive-light text-olive-dark">0</span>
-                </button>
-                <button type="button" onclick="switchHostTab('gifts')" id="htab-gifts" class="px-4 py-2.5 rounded-t-2xl text-xs sm:text-sm font-semibold text-wood-light hover:text-wood flex items-center gap-2 whitespace-nowrap">
-                    <i class="ph-fill ph-gift text-terracotta"></i>
-                    <span>Gerenciar & Pausar Presentes</span>
-                </button>
-                <button type="button" onclick="switchHostTab('add')" id="htab-add" class="px-4 py-2.5 rounded-t-2xl text-xs sm:text-sm font-semibold text-wood-light hover:text-wood flex items-center gap-2 whitespace-nowrap">
-                    <i class="ph-bold ph-plus-circle text-terracotta"></i>
-                    <span>Adicionar Presente</span>
-                </button>
-            </div>
-
-            <!-- Conteúdo das Abas -->
-            <div class="p-5 sm:p-6 overflow-y-auto flex-1">
-
-                <!-- ABA 1: CONVIDADOS & PORTARIA -->
-                <div id="hpanel-portaria" class="space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-wood/10 shadow-warm">
-                        <div>
-                            <h4 class="font-bold text-wood text-sm sm:text-base">Envio rápido para a Portaria (Morada do Campo)</h4>
-                            <p class="text-xs text-wood-light mt-0.5">Copie a lista completa com nomes, documentos, placas e acompanhantes.</p>
-                        </div>
-                        <div class="flex flex-wrap gap-2 shrink-0">
-                            <button type="button" onclick="copyPortariaList()" class="px-4 py-2.5 rounded-xl bg-olive hover:bg-olive-dark text-white text-xs sm:text-sm font-semibold flex items-center gap-2 shadow-sm active:scale-95">
-                                <i class="ph-fill ph-whatsapp-logo text-base"></i>
-                                <span>Copiar p/ Portaria</span>
-                            </button>
-                            <button type="button" onclick="exportPortariaCsv()" class="px-3.5 py-2.5 rounded-xl bg-sand hover:bg-wood/10 text-wood text-xs sm:text-sm font-semibold flex items-center gap-1.5 active:scale-95">
-                                <i class="ph-bold ph-download-simple text-base"></i>
-                                <span>Baixar Planilha</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="host-portaria-list" class="space-y-2.5">
-                        <!-- Lista detalhada via JS -->
-                    </div>
-                </div>
-
-                <!-- ABA 2: GERENCIAR, PAUSAR E EXCLUIR PRESENTES -->
-                <div id="hpanel-gifts" class="hidden space-y-4">
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <div class="relative flex-1">
-                            <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-wood-light"></i>
-                            <input type="text" id="host-gift-search" oninput="renderHostGifts()" placeholder="Filtrar presente para pausar, liberar ou excluir..."
-                                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-wood/15 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-terracotta">
-                        </div>
-                        <select id="host-gift-filter" onchange="renderHostGifts()" class="px-3.5 py-2.5 rounded-xl bg-white border border-wood/15 text-sm text-wood">
-                            <option value="all">Todos os itens</option>
-                            <option value="paused">Apenas Pausados</option>
-                            <option value="reserved">Com reserva</option>
-                            <option value="free">Sem reserva</option>
-                        </select>
-                    </div>
-
-                    <div id="host-gifts-list" class="space-y-2">
-                        <!-- Lista de gerenciamento via JS -->
-                    </div>
-                </div>
-
-                <!-- ABA 3: ADICIONAR NOVO PRESENTE -->
-                <div id="hpanel-add" class="hidden max-w-lg mx-auto">
-                    <form onsubmit="handleAddNewItem(event)" class="space-y-4 bg-white p-5 rounded-2xl border border-wood/10">
-                        <h4 class="font-serif text-lg font-bold text-wood">Cadastrar Novo Presente na Lista</h4>
-                        <div>
-                            <label class="block text-xs font-semibold text-wood mb-1">Nome do presente *</label>
-                            <input type="text" id="new-item-name" required maxlength="60" placeholder="Ex: Churrasqueira elétrica"
-                                class="w-full px-4 py-2.5 rounded-xl bg-cream/60 border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-terracotta">
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-wood mb-1">Categoria *</label>
-                            <select id="new-item-category" class="w-full px-4 py-2.5 rounded-xl bg-cream/60 border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-terracotta">
-                                <option value="Cozinha">Cozinha</option>
-                                <option value="Eletroportáteis">Eletroportáteis</option>
-                                <option value="Quarto">Quarto</option>
-                                <option value="Banheiro e Lavanderia">Banheiro e Lavanderia</option>
-                                <option value="Barzinho">Barzinho</option>
-                                <option value="Sala e Utilidades">Sala e Utilidades</option>
-                            </select>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-semibold text-wood mb-1">Quantas pessoas podem dar?</label>
-                                <select id="new-item-qty" class="w-full px-3 py-2.5 rounded-xl bg-cream/60 border border-wood/20 text-sm text-wood">
-                                    <option value="1">1 pessoa</option>
-                                    <option value="2">2 pessoas</option>
-                                    <option value="3">3 pessoas</option>
-                                    <option value="4">4 pessoas</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold text-wood mb-1">Faixa de preço</label>
-                                <select id="new-item-price" class="w-full px-3 py-2.5 rounded-xl bg-cream/60 border border-wood/20 text-sm text-wood">
-                                    <option value="0">Não informar</option>
-                                    <option value="1">até R$ 50</option>
-                                    <option value="2">R$ 50 a 100</option>
-                                    <option value="3">R$ 100 a 200</option>
-                                    <option value="4">acima de R$ 200</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-semibold text-wood mb-1">Observação / Sugestão (opcional)</label>
-                            <input type="text" id="new-item-note" maxlength="80" placeholder="Ex: 110V ou cor preta/inox"
-                                class="w-full px-4 py-2.5 rounded-xl bg-cream/60 border border-wood/20 text-sm text-wood focus:outline-none focus:ring-2 focus:ring-terracotta">
-                        </div>
-
-                        <button type="submit" class="w-full py-3 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold shadow-md transition-all active:scale-95">
-                            Salvar Presente na Lista
-                        </button>
-                    </form>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
-    <!-- Lógica da Aplicação -->
+    <!-- Lógica da Aplicação (Firebase é carregado sob demanda, com tratamento de erro) -->
     <script type="module">
         // =====================================================================
-        //  CONFIGURAÇÃO DO EVENTO & FIREBASE
+        //  CONFIGURAÇÃO — edite só este bloco
         // =====================================================================
+        // Cole aqui o firebaseConfig do seu projeto (Firebase Console → Configurações do projeto → Seus apps).
+        // Enquanto estiver vazio, o site roda em "modo de teste" (nada é compartilhado entre aparelhos).
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyDyaZHJWRT71NEtsHb01HITNLOIJRHVUOE",
             authDomain: "cha-grossi.firebaseapp.com",
@@ -747,47 +599,41 @@
             appId: "1:929383415889:web:ef4b99cd9bbf75704cb870"
         };
         const FIREBASE_VERSION = '11.6.1';
-
-        const EVENT_DATE_ISO = '2026-12-20T19:00:00-03:00';
-        const EVENT_END_ISO  = '2026-12-20T23:59:00-03:00';
-        const EVENT_DATE_LABEL = 'Domingo, 20/12/26 às 19:00';
-
+        // ENDEREÇO DO LOCAL — preencha para o convite mostrar o botão "Como chegar" com a localização real.
         const VENUE_NAME = 'Morada do Campo';
-        const VENUE_ADDRESS = 'R. José Roberto Assenço, 400 - Jardim Novo II, Mogi Guaçu - SP, 13848-100';
+        const VENUE_ADDRESS = 'R. José Roberto Assenço, 400 - Jardim Novo II, Mogi Guaçu - SP, 13848-100';   // ideal: endereço completo, ex.: 'Rua Exemplo, 123 - Bairro, Mogi Guaçu - SP'
+        const MAPS_URL = '';        // opcional: link do Google Maps (Compartilhar → Copiar link). Se vazio, usa o endereço acima.
         const VENUE_HINT = 'Próximo ao SESI';
-        const MAPS_LINK = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(VENUE_NAME + ', ' + VENUE_ADDRESS);
+
+        // CADASTRO NA PORTARIA (formulário do condomínio). Depois do prazo o botão some e aparece um aviso.
+        const PORTARIA_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSdE5jXLWp_iOnr1hPFqaCRhomLKqzMeakUR56PFunCNrGThqQ/viewform';
+        const PORTARIA_DEADLINE = '2026-12-18T16:00:00-03:00';   // sexta-feira, 16:00 (horário de Brasília)
+        const MAPS_LINK = MAPS_URL || (VENUE_ADDRESS ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(VENUE_NAME + ', ' + VENUE_ADDRESS) : '');
 
         const PIX_KEY_RAW = '19998085864';
         const PIX_KEY_DISPLAY = '19 998085864';
-        const PIX_KEY_E164 = '+5519998085864';
-        const PIX_NAME = 'MATHEUS GROSSI';
-        const PIX_CITY = 'MOGI GUACU';
+        const PIX_KEY_E164 = '+5519998085864';   // formato exigido no código "Pix Copia e Cola"
+        const PIX_NAME = 'MATHEUS GROSSI';        // até 25 caracteres, sem acento
+        const PIX_CITY = 'BRASIL';                // até 15 caracteres, sem acento
 
         const WRITE_TIMEOUT_MS = 15000;
         const LOAD_TIMEOUT_MS = 15000;
 
+        // Modo anfitrião: abra o site com ?anfitriao=1 para poder adicionar itens e liberar qualquer presente.
+        const isHost = new URLSearchParams(location.search).has('anfitriao');
+
         // =====================================================================
-        //  ESTADO & ARMAZENAMENTO LOCAL
+        //  ESTADO
         // =====================================================================
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'cha-casa-nova-grossi';
         const $ = (id) => document.getElementById(id);
 
-        let fb = null;
+        let fb = null;          // { app, auth, fs } módulos do Firebase carregados sob demanda
         let db = null;
         let unsubscribers = [];
-        let rsvpUnsub = null;
-
-        const store = {
-            get(k) { try { return localStorage.getItem('cha-grossi:' + k); } catch (_) { return null; } },
-            set(k, v) { try { localStorage.setItem('cha-grossi:' + k, v); } catch (_) {} },
-            getJson(k, def) { try { const v = localStorage.getItem('cha-grossi:' + k); return v ? JSON.parse(v) : def; } catch (_) { return def; } },
-            setJson(k, v) { try { localStorage.setItem('cha-grossi:' + k, JSON.stringify(v)); } catch (_) {} }
-        };
-
-        let isHost = false;
 
         const state = {
-            mode: 'loading',
+            mode: 'loading',    // loading | online | local | error
             errorMsg: '',
             uid: null,
             gifts: [],
@@ -799,8 +645,7 @@
             price: 0,
             activeTakerKey: null,
             activeGiftId: null,
-            pendingNoteId: null,
-            myGiftIds: new Set(store.getJson('myGifts', []))
+            pendingNoteId: null
         };
 
         const CATEGORIES = [
@@ -905,7 +750,6 @@
             { id: 'coz-36', name: 'Centrífuga de salada', category: 'Cozinha', note: '', price: 2, qty: 1, order: 87 },
             { id: 'bar-01', name: 'Taças de vinho', category: 'Barzinho', note: 'Jogo com 4 a 6', price: 2, qty: 2, order: 88 },
             { id: 'bar-02', name: 'Copos de cerveja', category: 'Barzinho', note: '', price: 1, qty: 2, order: 89 },
-            { id: 'bar-03', name: 'Pinça de gelo', category: 'Barzinho', note: '', price: 1, qty: 1, order: 90 },
             { id: 'bar-04', name: 'Coqueteleira', category: 'Barzinho', note: '', price: 1, qty: 1, order: 91 },
             { id: 'bar-05', name: 'Tábua de frios / petisqueira', category: 'Barzinho', note: '', price: 2, qty: 1, order: 92 },
             { id: 'qua-10', name: 'Tapete de quarto', category: 'Quarto', note: '', price: 2, qty: 1, order: 93 },
@@ -917,9 +761,11 @@
             { id: 'sal-12', name: 'Lâmpadas reserva', category: 'Sala e Utilidades', note: '', price: 1, qty: 1, order: 99 }
         ];
 
+        // Agrupa por categoria e renumera a ordem (itens da mesma categoria ficam juntos)
         INITIAL_GIFTS.sort((a, b) => CATEGORIES.findIndex(c => c.name === a.category) - CATEGORIES.findIndex(c => c.name === b.category) || a.order - b.order);
         INITIAL_GIFTS.forEach((g, i) => { g.order = i + 1; });
         const GIFT_META = Object.fromEntries(INITIAL_GIFTS.map(g => [g.id, g]));
+        const REMOVED_IDS = new Set(['bar-03']);   // itens tirados da lista (somem mesmo que já estejam no banco)
 
         // =====================================================================
         //  UTILITÁRIOS
@@ -927,6 +773,11 @@
         class AppError extends Error {
             constructor(code, extra) { super(code); this.code = code; this.extra = extra; }
         }
+
+        const store = {
+            get(k) { try { return localStorage.getItem('cha-grossi:' + k); } catch (_) { return null; } },
+            set(k, v) { try { localStorage.setItem('cha-grossi:' + k, v); } catch (_) { /* modo privado */ } }
+        };
 
         const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 
@@ -960,6 +811,7 @@
             return 'Algo deu errado. Tente novamente.';
         }
 
+        // Evita envio duplicado (duplo toque) e trava de botão
         const busy = new Set();
         async function guarded(key, btn, busyLabel, fn) {
             if (busy.has(key)) return;
@@ -981,44 +833,11 @@
         }
 
         // =====================================================================
-        //  CONTAGEM REGRESSIVA & AGENDA
-        // =====================================================================
-        function startCountdown() {
-            const target = new Date(EVENT_DATE_ISO).getTime();
-            function tick() {
-                const diff = target - Date.now();
-                if (diff <= 0) {
-                    $('countdown-box').innerHTML = `<span class="text-xs sm:text-sm font-bold text-olive-dark flex items-center gap-1.5"><i class="ph-fill ph-confetti text-terracotta"></i> É hoje! Esperamos você às 19:00!</span>`;
-                    return;
-                }
-                const d = Math.floor(diff / 86400000);
-                const h = Math.floor((diff % 86400000) / 3600000);
-                const m = Math.floor((diff % 3600000) / 60000);
-                $('cd-days').textContent = String(d).padStart(2, '0');
-                $('cd-hours').textContent = String(h).padStart(2, '0');
-                $('cd-mins').textContent = String(m).padStart(2, '0');
-            }
-            tick();
-            setInterval(tick, 30000);
-        }
-
-        function buildGoogleCalendarUrl() {
-            const fmt = (iso) => new Date(iso).toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-            const params = new URLSearchParams({
-                action: 'TEMPLATE',
-                text: '🏡 Chá de Casa Nova do Grossi',
-                dates: `${fmt(EVENT_DATE_ISO)}/${fmt(EVENT_END_ISO)}`,
-                details: `Chá de Casa Nova do Grossi (${VENUE_HINT}). Lista de presentes: ${location.origin}${location.pathname}`,
-                location: `${VENUE_NAME} - ${VENUE_ADDRESS}`
-            });
-            return 'https://calendar.google.com/calendar/render?' + params.toString();
-        }
-
-        // =====================================================================
-        //  RESERVAS & IDENTIFICAÇÃO
+        //  RESERVAS (cada presente pode ter 1 ou mais "vagas")
         // =====================================================================
         const normCategory = (c) => CATEGORY_ALIASES[c] || c;
 
+        // lê as pessoas que escolheram o item (aceita o formato antigo: reservedBy)
         function takersOf(data) {
             if (Array.isArray(data.reservations)) return data.reservations.filter(r => r && r.n).map(r => ({ n: String(r.n), u: r.u || null, t: Number(r.t) || 0 }));
             if (data.reservedBy) return [{ n: String(data.reservedBy), u: data.reservedByUid || null, t: Number(data.reservedAt) || 0 }];
@@ -1034,6 +853,7 @@
             reservedAt: list.length ? list[0].t : null
         });
 
+        // monta o item que a tela usa (a lista do código manda em nome, categoria, preço e vagas)
         function buildGift(id, data) {
             const meta = GIFT_META[id] || {};
             const item = { id, ...data };
@@ -1043,17 +863,7 @@
             item.price = meta.price || Number(data.price) || 0;
             item.qty = qtyOf(id, data);
             item.takers = takersOf(data);
-            item.paused = Boolean(data.paused);
             return item;
-        }
-
-        function isMyReservation(item, taker) {
-            if (taker.u && taker.u === state.uid) return true;
-            if (state.myGiftIds.has(item.id)) {
-                const savedName = clean(store.get('nome')).toLowerCase();
-                if (savedName && clean(taker.n).toLowerCase() === savedName) return true;
-            }
-            return false;
         }
 
         function shopTerm(name) {
@@ -1063,11 +873,11 @@
         const shopeeUrl = (name) => 'https://shopee.com.br/search?keyword=' + encodeURIComponent(shopTerm(name));
 
         // =====================================================================
-        //  PIX "COPIA E COLA" + QR CODE
+        //  PIX "COPIA E COLA" (BR Code estático com valor)
         // =====================================================================
         const tlv = (id, value) => id + String(value.length).padStart(2, '0') + value;
 
-        function crc16(str) {
+        function crc16(str) {   // CRC16/CCITT-FALSE
             let crc = 0xFFFF;
             for (let i = 0; i < str.length; i++) {
                 crc ^= str.charCodeAt(i) << 8;
@@ -1083,36 +893,17 @@
             const account = tlv('00', 'br.gov.bcb.pix') + tlv('01', PIX_KEY_E164);
             let p = tlv('00', '01') + tlv('26', account) + tlv('52', '0000') + tlv('53', '986');
             if (amount > 0) p += tlv('54', amount.toFixed(2));
-            p += tlv('58', 'BR') + tlv('59', PIX_NAME) + tlv('60', PIX_CITY) + tlv('62', tlv('05', 'CHAGROSSI'));
+            p += tlv('58', 'BR') + tlv('59', PIX_NAME) + tlv('60', PIX_CITY) + tlv('62', tlv('05', '***'));
             p += '6304';
             return p + crc16(p);
         }
 
-        function renderPixQrCode(payload, label) {
-            const panel = $('pix-qr-panel');
-            const box = $('pix-qrcode');
-            panel.classList.remove('hidden');
-            $('pix-qr-title').textContent = label;
-            $('pix-payload-input').value = payload;
-            box.innerHTML = '';
-            if (typeof QRCode !== 'undefined') {
-                new QRCode(box, {
-                    text: payload,
-                    width: 124,
-                    height: 124,
-                    colorDark: '#293525',
-                    colorLight: '#ffffff',
-                    correctLevel: QRCode.CorrectLevel.M
-                });
-            }
-        }
-
         // =====================================================================
-        //  INICIALIZAÇÃO & FIREBASE
+        //  INICIALIZAÇÃO
         // =====================================================================
         function resolveConfig() {
             if (typeof __firebase_config !== 'undefined') {
-                try { return JSON.parse(__firebase_config); } catch (_) {}
+                try { return JSON.parse(__firebase_config); } catch (_) { /* cai no config manual */ }
             }
             if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId) return FIREBASE_CONFIG;
             return null;
@@ -1120,51 +911,35 @@
 
         function renderVenue() {
             $('venue-name').textContent = VENUE_NAME;
-            $('venue-sub').textContent = `${VENUE_HINT} • ${VENUE_ADDRESS}`;
-            $('venue-map-link').href = MAPS_LINK;
-            $('calendar-link').href = buildGoogleCalendarUrl();
+            const sub = [VENUE_HINT, VENUE_ADDRESS].filter(Boolean).join(' • ');
+            $('venue-sub').textContent = sub;
+            $('venue-sub').title = sub;
+            $('venue-sub').classList.remove('truncate');
+            const a = $('venue-map-link');
+            if (MAPS_LINK) { a.href = MAPS_LINK; a.classList.remove('hidden'); a.classList.add('inline-flex'); }
         }
 
-        function enableHostUI() {
-            isHost = true;
-            const btn = $('btn-host-panel');
-            if (btn) btn.classList.remove('hidden');
-            updateBanner();
-            startHostRsvpListener();
-            renderHostPortaria();
-            renderHostGifts();
-        }
+        function portariaOpen() { return Date.now() < new Date(PORTARIA_DEADLINE).getTime(); }
 
-        window.unlockHostPrompt = async function () {
-            if (isHost) { openHostModal(); return; }
-            if (!fb) { showToast('Aguarde a conexão com o servidor...', 'error'); return; }
-            const email = window.prompt('E-mail do anfitrião:');
-            if (!email) return;
-            const pass = window.prompt('Senha do anfitrião:');
-            if (!pass) return;
-            try {
-                const auth = fb.auth.getAuth();
-                const cred = await fb.auth.signInWithEmailAndPassword(auth, email.trim(), pass);
-                state.uid = cred.user.uid;
-                enableHostUI();
-                openHostModal();
-                showToast('Modo Anfitrião autenticado! 👑');
-            } catch (err) {
-                console.error(err);
-                showToast('E-mail ou senha incorretos.', 'error');
+        function renderPortaria() {
+            const open = portariaOpen();
+            const link = $('portaria-link');
+            link.href = PORTARIA_URL;
+            document.querySelectorAll('.portaria-anchor').forEach(a => { a.href = PORTARIA_URL; });
+            link.classList.toggle('hidden', !open);
+            link.classList.toggle('inline-flex', open);
+            if (!open) {
+                $('portaria-text').textContent = 'O prazo do formulário terminou. Se ainda não se cadastrou, fale com o anfitrião.';
+                $('rsvp-portaria-note').textContent = 'O prazo do cadastro da portaria terminou. Se ainda não se cadastrou, fale com o anfitrião.';
             }
-        };
+        }
 
         async function initApp() {
+            renderPortaria();
+            setInterval(renderPortaria, 60000);
             renderVenue();
             renderCategoryButtons();
-            startCountdown();
-            if (isHost) enableHostUI();
-
-            window.addEventListener('scroll', () => {
-                const heroBottom = $('hero-header').getBoundingClientRect().bottom;
-                $('sticky-bar').classList.toggle('-translate-y-full', heroBottom > 0);
-            }, { passive: true });
+            if (!isHost) { const b = $('btn-add-item'); if (b) b.remove(); }
 
             const cfg = resolveConfig();
             if (!cfg) { enterLocalMode(); return; }
@@ -1185,7 +960,6 @@
             console.error(err);
             unsubscribers.forEach(u => { try { u(); } catch (_) {} });
             unsubscribers = [];
-            if (rsvpUnsub) { try { rsvpUnsub(); } catch (_) {} rsvpUnsub = null; }
             state.mode = 'error';
             state.errorMsg = friendlyError(err);
             $('loading-state').classList.add('hidden');
@@ -1207,27 +981,19 @@
                 const app = appM.initializeApp(cfg);
                 db = fsM.getFirestore(app);
                 const auth = authM.getAuth(app);
-                await new Promise(resolve => {
-                    const unsub = authM.onAuthStateChanged(auth, u => { unsub(); resolve(u); });
-                });
-                if (!auth.currentUser) {
-                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                        await authM.signInWithCustomToken(auth, __initial_auth_token);
-                    } else {
-                        await authM.signInAnonymously(auth);
-                    }
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await authM.signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await authM.signInAnonymously(auth);
                 }
                 state.uid = auth.currentUser ? auth.currentUser.uid : null;
                 if (!state.uid) throw new AppError('unavailable');
 
                 try { await withTimeout(seedIfNeeded(), LOAD_TIMEOUT_MS); }
-                catch (e) { console.warn('Aviso ao semear lista:', e); }
+                catch (e) { console.warn('Não foi possível semear a lista (seguindo mesmo assim):', e); }
 
                 state.mode = 'online';
                 startListeners();
-                if (!auth.currentUser.isAnonymous) {
-                    enableHostUI();
-                }
                 setTimeout(() => { if (state.mode === 'online' && !state.giftsLoaded) enterErrorMode(new AppError('timeout')); }, LOAD_TIMEOUT_MS);
             } catch (err) {
                 enterErrorMode(err);
@@ -1236,49 +1002,55 @@
 
         const col = (name) => fb.fs.collection(db, 'artifacts', appId, 'public', 'data', name);
         const docRef = (name, id) => fb.fs.doc(db, 'artifacts', appId, 'public', 'data', name, id);
+
+        // Versão da lista de presentes. Ao aumentar este número, itens NOVOS do INITIAL_GIFTS são acrescentados ao banco
+        // (sem tocar em nenhum item que já existe, nem nas reservas).
         const LIST_VERSION = 4;
 
         async function seedIfNeeded() {
-            const { getDoc, getDocs, setDoc, writeBatch } = fb.fs;
+            const { getDoc, getDocs, setDoc, runTransaction } = fb.fs;
             const metaRef = docRef('meta', 'seed');
             const verRef = docRef('meta', 'list-v' + LIST_VERSION);
 
             if (!(await getDoc(metaRef)).exists()) {
+                // Já existem presentes (ex.: criados manualmente)? Só marca como semeado.
                 if (!(await getDocs(col('gifts'))).empty) {
                     await setDoc(metaRef, { seededAt: Date.now(), note: 'lista já existia' });
                 } else {
-                    const batch = writeBatch(db);
-                    INITIAL_GIFTS.forEach(item => {
-                        batch.set(docRef('gifts', item.id), {
-                            name: item.name, category: item.category, note: item.note || '',
-                            order: item.order, price: item.price || 0, qty: item.qty || 1,
-                            paused: false, reservedBy: null, reservedByUid: null, reservedAt: null
+                    await runTransaction(db, async (tx) => {
+                        const meta = await tx.get(metaRef);
+                        if (meta.exists()) return;
+                        INITIAL_GIFTS.forEach(item => {
+                            tx.set(docRef('gifts', item.id), {
+                                name: item.name, category: item.category, note: item.note || '',
+                                order: item.order, price: item.price || 0, qty: item.qty || 1, reservedBy: null, reservedByUid: null, reservedAt: null
+                            });
                         });
+                        tx.set(metaRef, { seededAt: Date.now() });
                     });
-                    batch.set(metaRef, { seededAt: Date.now() });
-                    await batch.commit();
                 }
             }
+            await topUpNewItems(verRef);
+        }
 
-            if (!(await getDoc(verRef)).exists()) {
-                const existing = new Set();
-                (await getDocs(col('gifts'))).forEach(d => existing.add(d.id));
-                const missing = INITIAL_GIFTS.filter(g => !existing.has(g.id));
-                if (missing.length > 0) {
-                    const batch = writeBatch(db);
-                    missing.forEach(item => {
-                        batch.set(docRef('gifts', item.id), {
-                            name: item.name, category: item.category, note: item.note || '',
-                            order: 1000 + item.order, price: item.price || 0, qty: item.qty || 1,
-                            paused: false, reservedBy: null, reservedByUid: null, reservedAt: null
-                        });
+        async function topUpNewItems(verRef) {
+            const { getDoc, getDocs, setDoc, runTransaction } = fb.fs;
+            if ((await getDoc(verRef)).exists()) return;
+            const existing = new Set();
+            (await getDocs(col('gifts'))).forEach(d => existing.add(d.id));
+            const missing = INITIAL_GIFTS.filter(g => !existing.has(g.id));
+            for (const item of missing) {
+                const ref = docRef('gifts', item.id);
+                // transação: só cria se ainda não existir (nunca sobrescreve uma reserva)
+                await runTransaction(db, async (tx) => {
+                    if ((await tx.get(ref)).exists()) return;
+                    tx.set(ref, {
+                        name: item.name, category: item.category, note: item.note || '',
+                        order: 1000 + item.order, price: item.price || 0, qty: item.qty || 1, reservedBy: null, reservedByUid: null, reservedAt: null
                     });
-                    batch.set(verRef, { at: Date.now(), added: missing.length });
-                    await batch.commit();
-                } else {
-                    await setDoc(verRef, { at: Date.now(), added: 0 });
-                }
+                });
             }
+            await setDoc(verRef, { at: Date.now(), added: missing.length });
         }
 
         function startListeners() {
@@ -1286,17 +1058,22 @@
 
             unsubscribers.push(onSnapshot(col('gifts'), (snap) => {
                 const loaded = [];
-                snap.forEach(d => loaded.push(buildGift(d.id, d.data())));
+                snap.forEach(d => { if (!REMOVED_IDS.has(d.id)) loaded.push(buildGift(d.id, d.data())); });
                 const catIdx = (g) => { const k = CATEGORIES.findIndex(c => c.name === g.category); return k < 0 ? 99 : k; };
                 loaded.sort((a, b) => catIdx(a) - catIdx(b) || (a.order ?? 999) - (b.order ?? 999) || String(a.name || '').localeCompare(String(b.name || '')));
                 state.gifts = loaded;
                 state.giftsLoaded = true;
                 $('loading-state').classList.add('hidden');
                 renderItems();
-                if (isHost) renderHostGifts();
             }, (err) => enterErrorMode(err)));
 
-
+            unsubscribers.push(onSnapshot(col('rsvps'), (snap) => {
+                const loaded = [];
+                snap.forEach(d => loaded.push({ id: d.id, ...d.data() }));
+                loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                state.rsvps = loaded;
+                renderRsvpList();
+            }, (err) => console.error('Erro ao ler confirmações:', err)));
 
             unsubscribers.push(onSnapshot(col('pix_notes'), (snap) => {
                 const loaded = [];
@@ -1307,20 +1084,8 @@
             }, (err) => console.error('Erro ao ler mural Pix:', err)));
         }
 
-        function startHostRsvpListener() {
-            if (rsvpUnsub || !fb || !db) return;
-            rsvpUnsub = fb.fs.onSnapshot(col('rsvps'), (snap) => {
-                const loaded = [];
-                snap.forEach(d => loaded.push({ id: d.id, ...d.data() }));
-                loaded.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-                state.rsvps = loaded;
-                renderRsvpList();
-                renderHostPortaria();
-            }, (err) => console.error('Erro ao ler confirmações:', err));
-        }
-
         // =====================================================================
-        //  AVISOS & RENDERIZAÇÃO PÚBLICA
+        //  AVISOS (banner)
         // =====================================================================
         function updateBanner() {
             const el = $('status-banner');
@@ -1329,7 +1094,7 @@
             let text = '', tone = '', showRetry = false;
 
             if (state.mode === 'local') {
-                text = 'Modo de teste: as escolhas ficam só neste aparelho.';
+                text = 'Modo de teste: as escolhas ficam só neste aparelho e NÃO aparecem para os outros convidados. Configure o Firebase para publicar.';
                 tone = 'amber';
             } else if (state.mode === 'error') {
                 text = state.errorMsg || 'Não foi possível carregar a lista.';
@@ -1338,7 +1103,7 @@
                 text = 'Você está sem internet. Reconecte para escolher presentes.';
                 tone = 'amber';
             } else if (isHost) {
-                text = 'Modo Anfitrião ativo: use o botão "Painel do Anfitrião" acima para gerenciar presentes e a portaria.';
+                text = 'Modo anfitrião ativo: você pode adicionar itens e liberar qualquer presente.';
                 tone = 'olive';
             }
 
@@ -1348,7 +1113,7 @@
                 red: 'bg-red-50 border-red-300 text-red-900',
                 olive: 'bg-olive-light border-olive/30 text-olive-dark'
             };
-            el.className = `flex items-center justify-between gap-3 mb-6 px-4 py-3 rounded-2xl border text-sm font-medium ${tones[tone]}`;
+            el.className = `flex items-center justify-between gap-3 mb-5 px-4 py-3 rounded-2xl border text-sm font-medium ${tones[tone]}`;
             msg.textContent = text;
             retry.classList.toggle('hidden', !showRetry);
         }
@@ -1356,6 +1121,9 @@
         window.addEventListener('online', updateBanner);
         window.addEventListener('offline', updateBanner);
 
+        // =====================================================================
+        //  RENDERIZAÇÃO
+        // =====================================================================
         function renderCategoryButtons() {
             $('category-filters').innerHTML = CATEGORIES.map(cat => {
                 const isActive = state.category === cat.name;
@@ -1363,7 +1131,7 @@
                     <button type="button" data-cat="${escapeHtml(cat.name)}"
                         class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shrink-0 ${
                             isActive
-                            ? 'bg-wood text-cream shadow-warm'
+                            ? 'bg-wood text-cream shadow-md shadow-wood/15'
                             : 'bg-white text-wood-light hover:text-wood hover:bg-sand/60 border border-wood/10'
                         }">
                         <i class="ph ${cat.icon} text-base"></i>
@@ -1372,8 +1140,8 @@
             }).join('');
         }
 
-        function canRelease(item, taker) {
-            return isHost || state.mode === 'local' || isMyReservation(item, taker);
+        function canRelease(taker) {
+            return isHost || state.mode === 'local' || (Boolean(taker.u) && taker.u === state.uid);
         }
 
         function setEmptyText(title, text) {
@@ -1386,21 +1154,15 @@
             const emptyState = $('empty-state');
             const searchTerm = $('search-input').value.toLowerCase().trim();
 
-            // Itens pausados não aparecem na lista pública dos convidados
-            const activeGifts = state.gifts.filter(g => !g.paused);
-
-            const totalUnits = activeGifts.reduce((a, g) => a + g.qty, 0);
-            const takenUnits = activeGifts.reduce((a, g) => a + Math.min(g.takers.length, g.qty), 0);
+            const totalUnits = state.gifts.reduce((a, g) => a + g.qty, 0);
+            const takenUnits = state.gifts.reduce((a, g) => a + Math.min(g.takers.length, g.qty), 0);
             const pct = totalUnits > 0 ? Math.round((takenUnits / totalUnits) * 100) : 0;
-
-            const progLabel = state.giftsLoaded
-                ? `${takenUnits} de ${totalUnits} escolhidos (${pct}%)`
+            $('progress-text').textContent = state.giftsLoaded
+                ? `${takenUnits} de ${totalUnits} presentes escolhidos (${pct}%)`
                 : (state.mode === 'error' ? 'Indisponível' : 'Carregando...');
-            $('progress-text').textContent = progLabel;
-            $('sticky-progress').textContent = progLabel;
             $('progress-bar').style.width = `${pct}%`;
 
-            const filtered = activeGifts.filter(item => {
+            const filtered = state.gifts.filter(item => {
                 const name = String(item.name || '').toLowerCase();
                 const matchesCat = state.category === 'Todos' || item.category === state.category;
                 const matchesSearch = name.includes(searchTerm) ||
@@ -1408,19 +1170,16 @@
                     item.takers.some(t => t.n.toLowerCase().includes(searchTerm));
                 const matchesStatus = state.status === 'all' ||
                     (state.status === 'available' && !isFull(item)) ||
-                    (state.status === 'reserved' && item.takers.length > 0) ||
-                    (state.status === 'mine' && item.takers.some(t => isMyReservation(item, t)));
+                    (state.status === 'reserved' && item.takers.length > 0);
                 const matchesPrice = state.price === 0 || !item.price || item.price <= state.price;
                 return matchesCat && matchesSearch && matchesStatus && matchesPrice;
             });
 
             if (filtered.length === 0) {
-                if (state.mode === 'error' && activeGifts.length === 0) {
+                if (state.mode === 'error' && state.gifts.length === 0) {
                     setEmptyText('Não foi possível carregar a lista', state.errorMsg || 'Recarregue a página em instantes.');
                 } else if (state.mode === 'loading') {
                     emptyState.classList.add('hidden'); grid.classList.add('hidden'); return;
-                } else if (state.status === 'mine') {
-                    setEmptyText('Você ainda não escolheu nenhum presente', 'Toque em "Todos" ou "Disponíveis" para escolher um mimo da lista.');
                 } else {
                     setEmptyText('Nenhum presente encontrado', 'Tente limpar os filtros ou buscar por outro termo.');
                 }
@@ -1438,67 +1197,57 @@
                 const left = item.qty - item.takers.length;
                 const catIcon = (CATEGORIES.find(c => c.name === item.category) || {}).icon || 'ph-gift';
                 const id = escapeHtml(item.id);
-
                 const badge = full
-                    ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-olive-dark bg-olive/15 px-2.5 py-1 rounded-full"><i class="ph-fill ph-check-circle"></i> Escolhido</span>`
+                    ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-olive-dark bg-olive/15 px-2.5 py-1 rounded-full"><i class="ph-fill ph-check-circle"></i> Escolhido</span>`
                     : (some
-                        ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-terracotta-dark bg-terracotta-light px-2.5 py-1 rounded-full">${item.takers.length}/${item.qty} escolhidos</span>`
-                        : `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-olive-dark bg-olive-light/70 px-2.5 py-1 rounded-full">Disponível</span>`);
-
-                const metaLine = [
-                    item.price ? PRICE_LABELS[item.price] : '',
-                    item.qty > 1 ? `${item.qty} vagas` : ''
-                ].filter(Boolean).join(' • ');
+                        ? `<span class="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-dark bg-terracotta-light px-2.5 py-1 rounded-full">${item.takers.length} de ${item.qty} escolhidos</span>`
+                        : `<span class="inline-flex items-center gap-1 text-xs font-semibold text-terracotta-dark bg-terracotta-light px-2.5 py-1 rounded-full">Disponível</span>`);
+                const priceChip = item.price ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-wood-light bg-sand/80 px-2 py-0.5 rounded-md"><i class="ph ph-tag"></i> ${PRICE_LABELS[item.price]}</span>` : '';
+                const qtyChip = item.qty > 1 ? `<span class="inline-flex items-center gap-1 text-[11px] font-semibold text-wood-light bg-sand/80 px-2 py-0.5 rounded-md"><i class="ph ph-users"></i> ${item.qty} vagas</span>` : '';
 
                 const takersHtml = some ? `
                     <div class="space-y-1.5">
+                        <p class="text-[11px] uppercase tracking-wider text-wood-light font-medium">${item.takers.length > 1 ? 'Escolhido por' : 'Escolhido por'}</p>
                         ${item.takers.map(t => `
-                        <div class="flex items-center justify-between gap-2 bg-sand/50 px-3 py-1.5 rounded-xl">
-                            <div class="min-w-0">
-                                <span class="text-[10px] uppercase tracking-wider text-wood-light block">Escolhido por</span>
-                                <p class="text-xs sm:text-sm font-bold text-wood truncate">${escapeHtml(t.n)}</p>
-                            </div>
-                            ${canRelease(item, t) ? `<button type="button" data-act="release" data-id="${id}" data-key="${escapeHtml(takerKey(t))}" title="Desmarcar presente"
-                                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-wood-light hover:text-amber-800 hover:bg-amber-100/80 transition-colors shrink-0">Desmarcar</button>` : ''}
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-sm font-bold text-wood truncate">${escapeHtml(t.n)}</p>
+                            ${canRelease(t) ? `<button type="button" data-act="release" data-id="${id}" data-key="${escapeHtml(takerKey(t))}" title="Desmarcar presente"
+                                class="px-3 py-1.5 rounded-xl text-xs font-semibold text-wood-light hover:text-amber-700 hover:bg-amber-50 border border-wood/10 transition-colors shrink-0">Desmarcar</button>` : ''}
                         </div>`).join('')}
                     </div>` : '';
 
                 const reserveHtml = !full ? `
-                    <div class="flex items-center gap-2">
-                        <button type="button" data-act="reserve" data-id="${id}"
-                            class="flex-1 py-2.5 px-3.5 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-xs sm:text-sm shadow-sm shadow-terracotta/20 transition-all active:scale-95 flex items-center justify-center gap-1.5">
-                            <i class="ph-bold ph-gift text-base"></i>
-                            <span>${some ? `Escolher (${left} rest.)` : 'Escolher presente'}</span>
-                        </button>
-                        <a href="${mlUrl(item.name)}" target="_blank" rel="noopener" title="Ver no Mercado Livre"
-                            class="w-10 h-10 rounded-xl bg-sand/70 hover:bg-amber-100 text-wood hover:text-amber-900 flex items-center justify-center transition-colors shrink-0 text-xs font-bold">
-                            ML
-                        </a>
-                        <a href="${shopeeUrl(item.name)}" target="_blank" rel="noopener" title="Ver na Shopee"
-                            class="w-10 h-10 rounded-xl bg-sand/70 hover:bg-orange-100 text-wood hover:text-orange-800 flex items-center justify-center transition-colors shrink-0 text-xs font-bold">
-                            SH
-                        </a>
-                    </div>` : '';
+                    <button type="button" data-act="reserve" data-id="${id}"
+                        class="w-full py-2.5 px-4 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm shadow-sm shadow-terracotta/20 transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-gift text-base"></i>
+                        <span>${some ? `Escolher também (faltam ${left})` : 'Escolher este presente'}</span>
+                    </button>
+                    <p class="mt-2 text-[11px] text-wood-light text-center">Ver opções:
+                        <a href="${mlUrl(item.name)}" target="_blank" rel="noopener" class="underline hover:text-terracotta-dark">Mercado Livre</a> ·
+                        <a href="${shopeeUrl(item.name)}" target="_blank" rel="noopener" class="underline hover:text-terracotta-dark">Shopee</a>
+                    </p>` : '';
 
                 return `
-                    <article data-gift="${id}" class="rounded-3xl p-5 border transition-all flex flex-col justify-between gap-4 ${
-                        full ? 'bg-sand/40 border-wood/10 opacity-85'
-                             : 'bg-white border-wood/10 shadow-warm hover:shadow-warm-lg hover:border-terracotta/30'
+                    <article data-gift="${id}" class="rounded-2xl p-4 sm:p-5 border transition-all flex flex-col justify-between gap-4 ${
+                        full ? 'bg-sand/45 border-wood/10 opacity-90'
+                             : 'bg-white border-wood/10 shadow-sm hover:shadow-md hover:border-terracotta/30'
                     }">
                         <div>
-                            <div class="flex items-center justify-between gap-2 mb-3">
-                                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-wood-light">
-                                    <i class="ph ${catIcon} text-sm text-terracotta"></i>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg ${
+                                    full ? 'bg-wood/10 text-wood-light' : 'bg-olive-light text-olive-dark'
+                                }">
+                                    <i class="ph ${catIcon}"></i>
                                     ${escapeHtml(item.category)}
                                 </span>
                                 ${badge}
                             </div>
-                            <h3 class="font-serif font-bold text-lg leading-snug ${full ? 'text-wood/65 line-through decoration-wood/30' : 'text-wood'}">${escapeHtml(item.name)}</h3>
-                            ${item.note ? `<p class="text-xs text-wood-light mt-1.5 leading-relaxed">${escapeHtml(item.note)}</p>` : ''}
-                            ${metaLine ? `<p class="text-[11px] font-semibold text-wood-light/80 mt-2">${metaLine}</p>` : ''}
+                            <h3 class="font-bold text-base sm:text-lg leading-snug ${full ? 'text-wood/70 line-through decoration-wood/30' : 'text-wood'}">${escapeHtml(item.name)}</h3>
+                            ${item.note ? `<p class="text-xs sm:text-sm text-wood-light mt-1.5 flex items-start gap-1.5"><i class="ph ph-info text-base shrink-0 mt-0.5 text-terracotta"></i><span>${escapeHtml(item.note)}</span></p>` : ''}
+                            ${(priceChip || qtyChip) ? `<div class="flex flex-wrap items-center gap-1.5 mt-2.5">${priceChip}${qtyChip}</div>` : ''}
                         </div>
 
-                        <div class="pt-3 border-t border-wood/10 space-y-2.5">
+                        <div class="pt-2 border-t border-wood/5 space-y-3">
                             ${takersHtml}
                             ${reserveHtml}
                         </div>
@@ -1512,20 +1261,18 @@
             badge.textContent = totalPeople;
             badge.classList.toggle('hidden', totalPeople === 0);
             $('rsvp-total-people').textContent = `${totalPeople} ${totalPeople === 1 ? 'pessoa' : 'pessoas'}`;
-            if ($('host-rsvp-count')) $('host-rsvp-count').textContent = `${totalPeople}`;
 
             const listEl = $('rsvp-list');
             if (state.rsvps.length === 0) {
-                listEl.innerHTML = `<p class="text-xs text-wood-light italic">Os dados enviados vão direto para a lista privada do anfitrião e da portaria.</p>`;
+                listEl.innerHTML = `<p class="text-xs text-wood-light italic">Seja o primeiro a confirmar presença!</p>`;
                 return;
             }
-            // Lista pública exibe apenas nome e quantidade (sem expor CPF/RG/Placa)
             listEl.innerHTML = state.rsvps.map(r => {
                 const n = Number(r.count) || 1;
                 return `
-                <div class="flex items-center justify-between bg-white px-3.5 py-2.5 rounded-xl border border-wood/10">
+                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-wood/10">
                     <span class="font-medium text-wood truncate">${escapeHtml(r.name)}</span>
-                    <span class="text-xs font-semibold text-olive-dark bg-olive-light px-2.5 py-0.5 rounded-lg shrink-0">${n} ${n === 1 ? 'pessoa' : 'pessoas'}</span>
+                    <span class="text-xs text-wood-light bg-sand px-2 py-0.5 rounded-md shrink-0">${n} ${n === 1 ? 'pessoa' : 'pessoas'}</span>
                 </div>`;
             }).join('');
         }
@@ -1539,238 +1286,17 @@
             container.classList.remove('hidden');
             $('pix-wall-count').textContent = `${total} ${total === 1 ? 'recado' : 'recados'}`;
             listEl.innerHTML = state.pixNotes.slice(0, 30).map(note => `
-                <div class="bg-white/10 backdrop-blur-sm p-4 rounded-2xl border border-white/15 flex flex-col justify-between gap-2">
-                    <p class="text-xs sm:text-sm text-cream/95 italic leading-relaxed">"${escapeHtml(note.message)}"</p>
-                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-                        <span class="text-xs font-bold text-amber-200 truncate">${escapeHtml(note.name)}</span>
-                        <span class="text-[10px] font-bold uppercase tracking-wider text-cream bg-white/15 px-2 py-0.5 rounded-md shrink-0">${escapeHtml(note.target || 'Vaquinha')}</span>
+                <div class="bg-white/90 p-3.5 rounded-2xl border border-wood/10 shadow-sm flex flex-col justify-between gap-1.5">
+                    <p class="text-xs sm:text-sm text-wood italic leading-snug">"${escapeHtml(note.message)}"</p>
+                    <div class="flex items-center justify-between gap-2 pt-1 border-t border-wood/5">
+                        <span class="text-xs font-bold text-wood truncate">${escapeHtml(note.name)}</span>
+                        <span class="text-[11px] font-semibold text-terracotta-dark bg-terracotta-light px-2 py-0.5 rounded-md shrink-0">${escapeHtml(note.target || 'Vaquinha')}</span>
                     </div>
                 </div>`).join('');
         }
 
         // =====================================================================
-        //  PAINEL DO ANFITRIÃO (PORTARIA + PAUSAR/EXCLUIR/ADICIONAR)
-        // =====================================================================
-        window.openHostModal = function () {
-            if (!isHost) { unlockHostPrompt(); return; }
-            renderHostPortaria();
-            renderHostGifts();
-            showModal('host-modal');
-        };
-
-        window.switchHostTab = function (tab) {
-            ['portaria', 'gifts', 'add'].forEach(t => {
-                $(`hpanel-${t}`).classList.toggle('hidden', t !== tab);
-                const btn = $(`htab-${t}`);
-                btn.className = t === tab
-                    ? 'px-4 py-2.5 rounded-t-2xl text-xs sm:text-sm font-bold bg-cream text-wood border-t border-x border-wood/10 flex items-center gap-2 whitespace-nowrap'
-                    : 'px-4 py-2.5 rounded-t-2xl text-xs sm:text-sm font-semibold text-wood-light hover:text-wood flex items-center gap-2 whitespace-nowrap';
-            });
-        };
-
-        function renderHostPortaria() {
-            const container = $('host-portaria-list');
-            if (!container) return;
-            if (state.rsvps.length === 0) {
-                container.innerHTML = `<div class="text-center py-10 bg-white rounded-2xl border border-dashed border-wood/20 text-sm text-wood-light">Nenhum convidado confirmou presença ainda.</div>`;
-                return;
-            }
-            container.innerHTML = state.rsvps.map(r => {
-                const n = Number(r.count) || 1;
-                return `
-                <div class="bg-white p-4 rounded-2xl border border-wood/10 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-bold text-wood text-sm sm:text-base">${escapeHtml(r.name)}</span>
-                            <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-olive-light text-olive-dark">${n} ${n === 1 ? 'pessoa' : 'pessoas'}</span>
-                        </div>
-                        <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-wood-light">
-                            <span><strong class="text-wood">Doc:</strong> ${escapeHtml(r.doc || 'Não informado')}</span>
-                            <span><strong class="text-wood">Placa:</strong> ${escapeHtml(r.plate || 'Sem veículo')}</span>
-                        </div>
-                        ${r.companions ? `<p class="text-xs text-wood-light bg-sand/50 px-3 py-1.5 rounded-xl mt-1"><strong class="text-wood">Acompanhantes:</strong> ${escapeHtml(r.companions)}</p>` : ''}
-                    </div>
-                    <button type="button" onclick="deleteRsvp('${escapeHtml(r.id)}', '${escapeHtml(r.name)}')" title="Remover convidado"
-                        class="self-end sm:self-center px-3 py-1.5 rounded-xl text-xs font-semibold text-red-700 hover:bg-red-50 border border-red-200 transition-colors shrink-0">
-                        Remover
-                    </button>
-                </div>`;
-            }).join('');
-        }
-
-        window.copyPortariaList = function () {
-            if (state.rsvps.length === 0) { showToast('Nenhum convidado confirmado ainda.', 'error'); return; }
-            const totalPeople = state.rsvps.reduce((acc, r) => acc + (Number(r.count) || 1), 0);
-            let txt = `📋 *LISTA DE LIBERAÇÃO - PORTARIA MORADA DO CAMPO*\n`;
-            txt += `🏡 Evento: Chá de Casa Nova do Grossi\n`;
-            txt += `📅 Data: ${EVENT_DATE_LABEL}\n`;
-            txt += `👥 Total previsto: ${totalPeople} pessoas\n`;
-            txt += `────────────────────\n\n`;
-
-            state.rsvps.forEach((r, idx) => {
-                txt += `${idx + 1}. *${r.name}* (${r.count || 1} pess.)\n`;
-                txt += `   • Doc: ${r.doc || 'Não informado'}\n`;
-                txt += `   • Placa: ${r.plate || 'A pé / Uber'}\n`;
-                if (r.companions) txt += `   • Acompanhantes: ${r.companions}\n`;
-                txt += `\n`;
-            });
-            copyToClipboard(txt, 'Lista da portaria copiada! Cole no WhatsApp.');
-        };
-
-        window.exportPortariaCsv = function () {
-            if (state.rsvps.length === 0) { showToast('Nenhum convidado confirmado ainda.', 'error'); return; }
-            const rows = [['Nome', 'Qtd Pessoas', 'Documento (RG/CPF)', 'Placa Veiculo', 'Acompanhantes']];
-            state.rsvps.forEach(r => {
-                rows.push([
-                    `"${String(r.name || '').replace(/"/g, '""')}"`,
-                    r.count || 1,
-                    `"${String(r.doc || '').replace(/"/g, '""')}"`,
-                    `"${String(r.plate || '').replace(/"/g, '""')}"`,
-                    `"${String(r.companions || '').replace(/"/g, '""')}"`
-                ]);
-            });
-            const csv = '\uFEFF' + rows.map(e => e.join(';')).join('\n');
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'lista-portaria-cha-grossi.csv';
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Planilha da portaria baixada!');
-        };
-
-        window.deleteRsvp = async function (id, name) {
-            if (!confirm(`Remover "${name}" da lista de presença e da portaria?`)) return;
-            try {
-                if (state.mode === 'online') {
-                    await withTimeout(fb.fs.deleteDoc(docRef('rsvps', id)), WRITE_TIMEOUT_MS);
-                } else {
-                    state.rsvps = state.rsvps.filter(r => r.id !== id);
-                    renderRsvpList();
-                    renderHostPortaria();
-                }
-                showToast('Convidado removido.');
-            } catch (err) {
-                showToast(friendlyError(err), 'error');
-            }
-        };
-
-        window.renderHostGifts = function () {
-            const container = $('host-gifts-list');
-            if (!container) return;
-            const q = ($('host-gift-search')?.value || '').toLowerCase().trim();
-            const f = $('host-gift-filter')?.value || 'all';
-
-            const list = state.gifts.filter(g => {
-                const matchText = g.name.toLowerCase().includes(q) || g.category.toLowerCase().includes(q);
-                const matchFilter = f === 'all' ||
-                    (f === 'paused' && g.paused) ||
-                    (f === 'reserved' && g.takers.length > 0) ||
-                    (f === 'free' && g.takers.length === 0 && !g.paused);
-                return matchText && matchFilter;
-            });
-
-            container.innerHTML = list.map(g => {
-                const id = escapeHtml(g.id);
-                const takersNames = g.takers.map(t => t.n).join(', ');
-                return `
-                <div class="bg-white p-3.5 rounded-2xl border ${g.paused ? 'border-amber-300 bg-amber-50/40' : 'border-wood/10'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
-                            <span class="font-bold text-sm text-wood ${g.paused ? 'line-through opacity-70' : ''}">${escapeHtml(g.name)}</span>
-                            <span class="text-[11px] px-2 py-0.5 rounded-md bg-sand text-wood-light">${escapeHtml(g.category)}</span>
-                            ${g.paused ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-200 text-amber-900">PAUSADO</span>` : ''}
-                        </div>
-                        <p class="text-xs text-wood-light mt-0.5">
-                            ${takersNames ? `Escolhido por: <strong class="text-olive-dark">${escapeHtml(takersNames)}</strong> (${g.takers.length}/${g.qty})` : `Disponível (${g.qty} ${g.qty === 1 ? 'vaga' : 'vagas'})`}
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" onclick="togglePauseGift('${id}', ${!g.paused})"
-                            class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-                                g.paused
-                                ? 'bg-olive text-white border-olive hover:bg-olive-dark'
-                                : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
-                            }">
-                            ${g.paused ? 'Reativar' : 'Pausar'}
-                        </button>
-                        <button type="button" onclick="deleteGift('${id}', '${escapeHtml(g.name)}')"
-                            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition-colors">
-                            Excluir
-                        </button>
-                    </div>
-                </div>`;
-            }).join('');
-        };
-
-        window.togglePauseGift = async function (giftId, pauseState) {
-            if (!ensureWritable()) return;
-            try {
-                if (state.mode === 'online') {
-                    await withTimeout(fb.fs.updateDoc(docRef('gifts', giftId), { paused: pauseState }), WRITE_TIMEOUT_MS);
-                } else {
-                    const g = state.gifts.find(x => x.id === giftId);
-                    if (g) g.paused = pauseState;
-                    renderItems();
-                    renderHostGifts();
-                }
-                showToast(pauseState ? 'Presente pausado (oculto para convidados).' : 'Presente reativado na lista!');
-            } catch (err) {
-                showToast(friendlyError(err), 'error');
-            }
-        };
-
-        window.deleteGift = async function (giftId, name) {
-            if (!confirm(`Tem certeza que deseja EXCLUIR "${name}" da lista?`)) return;
-            if (!ensureWritable()) return;
-            try {
-                if (state.mode === 'online') {
-                    await withTimeout(fb.fs.deleteDoc(docRef('gifts', giftId)), WRITE_TIMEOUT_MS);
-                } else {
-                    state.gifts = state.gifts.filter(x => x.id !== giftId);
-                    renderItems();
-                    renderHostGifts();
-                }
-                showToast(`"${name}" excluído da lista.`);
-            } catch (err) {
-                showToast(friendlyError(err), 'error');
-            }
-        };
-
-        window.handleAddNewItem = function (e) {
-            e.preventDefault();
-            const name = clean($('new-item-name').value);
-            const category = $('new-item-category').value;
-            const note = clean($('new-item-note').value);
-            if (!name) { showToast('Digite o nome do presente.', 'error'); return; }
-            if (!ensureWritable()) return;
-
-            return guarded('add-item', e.target.querySelector('button[type="submit"]'), 'Salvando...', async () => {
-                try {
-                    const qty = Math.min(6, Math.max(1, parseInt($('new-item-qty').value, 10) || 1));
-                    const price = parseInt($('new-item-price').value, 10) || 0;
-                    const item = { name, category, note, qty, price, paused: false, order: Date.now(), reservedBy: null, reservedByUid: null, reservedAt: null };
-                    if (state.mode === 'online') {
-                        await withTimeout(fb.fs.addDoc(col('gifts'), item), WRITE_TIMEOUT_MS);
-                    } else {
-                        state.gifts.push(buildGift('custom-' + Date.now(), item));
-                        renderItems();
-                        renderHostGifts();
-                    }
-                    $('new-item-name').value = '';
-                    $('new-item-note').value = '';
-                    showToast(`"${name}" adicionado à lista!`);
-                    switchHostTab('gifts');
-                } catch (err) {
-                    console.error('Erro ao adicionar item:', err);
-                    showToast(friendlyError(err), 'error');
-                }
-            });
-        };
-
-        // =====================================================================
-        //  FILTROS & MODAIS
+        //  FILTROS
         // =====================================================================
         window.selectCategory = function (category) {
             state.category = category;
@@ -1784,23 +1310,26 @@
                 const el = $(`price-${n}`);
                 if (!el) return;
                 el.className = n === max
-                    ? 'px-3 py-1 rounded-xl text-xs font-semibold bg-white text-wood shadow-sm transition-all whitespace-nowrap'
-                    : 'px-3 py-1 rounded-xl text-xs font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap';
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-wood shadow-sm transition-all whitespace-nowrap'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap';
             });
             renderItems();
         };
 
         window.setStatusFilter = function (status) {
             state.status = status;
-            ['all', 'available', 'reserved', 'mine'].forEach(s => {
+            ['all', 'available', 'reserved'].forEach(s => {
                 $(`status-${s}`).className = s === status
-                    ? 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white text-wood shadow-sm transition-all whitespace-nowrap'
-                    : 'px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium text-wood-light hover:text-wood transition-all whitespace-nowrap';
+                    ? 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-wood shadow-sm transition-all'
+                    : 'flex-1 sm:flex-initial px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-wood-light hover:text-wood transition-all';
             });
             renderItems();
         };
 
-        const MODALS = ['reserve-modal', 'unreserve-modal', 'rsvp-modal', 'pix-note-modal', 'host-modal'];
+        // =====================================================================
+        //  MODAIS
+        // =====================================================================
+        const MODALS = ['reserve-modal', 'unreserve-modal', 'add-item-modal', 'rsvp-modal', 'pix-note-modal'];
 
         window.showModal = function (id) {
             const el = $(id);
@@ -1868,8 +1397,6 @@
                         renderItems();
                     }
                     store.set('nome', name);
-                    state.myGiftIds.add(giftId);
-                    store.setJson('myGifts', [...state.myGiftIds]);
                     closeModal('reserve-modal');
                     showToast(`Presente reservado para ${name}! 🎁`);
                 } catch (err) {
@@ -1899,30 +1426,27 @@
             const btn = document.querySelector('#unreserve-modal button[onclick="confirmUnreserve()"]');
 
             return guarded('unreserve', btn, 'Liberando...', async () => {
-                const drop = (data, giftObj) => {
+                const drop = (data) => {
                     const list = takersOf(data);
                     const target = list.find(t => takerKey(t) === key);
-                    if (!target) return null;
-                    if (!isHost && state.mode !== 'local' && !isMyReservation(giftObj, target)) throw new AppError('forbidden');
+                    if (!target) return null;   // já tinha sido liberado
+                    if (!isHost && state.mode !== 'local' && target.u !== state.uid) throw new AppError('forbidden');
                     return list.filter(t => t !== target);
                 };
                 try {
-                    const giftObj = state.gifts.find(x => x.id === giftId) || { id: giftId };
                     if (state.mode === 'online') {
                         const ref = docRef('gifts', giftId);
                         await withTimeout(fb.fs.runTransaction(db, async (tx) => {
                             const snap = await tx.get(ref);
                             if (!snap.exists()) throw new AppError('gone');
-                            const next = drop(snap.data(), giftObj);
+                            const next = drop(snap.data());
                             if (next) tx.update(ref, reservationFields(next));
                         }), WRITE_TIMEOUT_MS);
                     } else {
                         const g = state.gifts.find(x => x.id === giftId);
-                        if (g) { const next = drop({ reservations: g.takers }, g); if (next) g.takers = next; }
+                        if (g) { const next = drop({ reservations: g.takers }); if (next) g.takers = next; }
                         renderItems();
                     }
-                    state.myGiftIds.delete(giftId);
-                    store.setJson('myGifts', [...state.myGiftIds]);
                     closeModal('unreserve-modal');
                     showToast('Item liberado novamente na lista.');
                 } catch (err) {
@@ -1934,54 +1458,65 @@
         };
 
         // =====================================================================
-        //  CONFIRMAR PRESENÇA + DADOS DA PORTARIA
+        //  ADICIONAR ITEM (anfitrião)
         // =====================================================================
-        window.toggleCompanionsField = function () {
-            const count = parseInt($('rsvp-guests-count').value, 10) || 1;
-            $('companions-wrapper').classList.toggle('hidden', count <= 1);
+        window.openAddItemModal = function () {
+            if (!ensureWritable()) return;
+            $('new-item-name').value = '';
+            $('new-item-note').value = '';
+            $('new-item-qty').value = '1';
+            $('new-item-price').value = '0';
+            showModal('add-item-modal');
+            setTimeout(() => $('new-item-name').focus(), 100);
         };
 
-        window.openRsvpModal = function () {
-            const savedName = store.get('nome') || '';
-            const savedRsvpId = store.get('rsvpId');
-            $('rsvp-name').value = savedName;
-            $('rsvp-doc').value = store.get('doc') || '';
-            $('rsvp-plate').value = store.get('plate') || '';
-            $('rsvp-companions').value = store.get('companions') || '';
+        window.handleAddNewItem = function (e) {
+            e.preventDefault();
+            const name = clean($('new-item-name').value);
+            const category = $('new-item-category').value;
+            const note = clean($('new-item-note').value);
+            if (!name) { showToast('Digite o nome do presente.', 'error'); return; }
+            if (!ensureWritable()) return;
 
-            const hintEl = $('rsvp-existing-hint');
-            const existing = savedRsvpId ? state.rsvps.find(r => r.id === savedRsvpId) : null;
-            if (existing) {
-                hintEl.textContent = `Você já confirmou presença como "${existing.name}" (${existing.count} ${existing.count === 1 ? 'pessoa' : 'pessoas'}). Atualize os dados abaixo se precisar:`;
-                hintEl.classList.remove('hidden');
-                $('rsvp-name').value = existing.name;
-                $('rsvp-doc').value = existing.doc || '';
-                $('rsvp-plate').value = existing.plate || '';
-                $('rsvp-companions').value = existing.companions || '';
-                $('rsvp-guests-count').value = String(existing.count || 1);
-                $('btn-submit-rsvp').textContent = 'Atualizar Dados e Portaria';
-            } else {
-                hintEl.classList.add('hidden');
-                $('btn-submit-rsvp').textContent = 'Confirmar Presença e Liberar Portaria';
-            }
-            toggleCompanionsField();
+            return guarded('add-item', e.target.querySelector('button[type="submit"]'), 'Salvando...', async () => {
+                try {
+                    const qty = Math.min(6, Math.max(1, parseInt($('new-item-qty').value, 10) || 1));
+                    const price = parseInt($('new-item-price').value, 10) || 0;
+                    const item = { name, category, note, qty, price, order: Date.now(), reservedBy: null, reservedByUid: null, reservedAt: null };
+                    if (state.mode === 'online') {
+                        await withTimeout(fb.fs.addDoc(col('gifts'), item), WRITE_TIMEOUT_MS);
+                    } else {
+                        state.gifts.push(buildGift('custom-' + Date.now(), item));
+                        renderItems();
+                    }
+                    closeModal('add-item-modal');
+                    showToast(`"${name}" adicionado à lista!`);
+                } catch (err) {
+                    console.error('Erro ao adicionar item:', err);
+                    showToast(friendlyError(err), 'error');
+                }
+            });
+        };
+
+        // =====================================================================
+        //  CONFIRMAR PRESENÇA (RSVP)
+        // =====================================================================
+        window.openRsvpModal = function () {
+            $('rsvp-name').value = store.get('nome') || '';
             showModal('rsvp-modal');
         };
 
         window.handleRsvpSubmit = function (e) {
             e.preventDefault();
             const name = clean($('rsvp-name').value);
-            const doc = clean($('rsvp-doc').value);
-            const plate = clean($('rsvp-plate').value).toUpperCase();
             const count = parseInt($('rsvp-guests-count').value, 10) || 1;
-            const companions = count > 1 ? clean($('rsvp-companions').value) : '';
-
-            if (!name || !doc) { showToast('Preencha seu nome e documento para a portaria.', 'error'); return; }
+            if (!name) { showToast('Digite seu nome para confirmar presença.', 'error'); return; }
             if (!ensureWritable()) return;
 
-            return guarded('rsvp', $('btn-submit-rsvp'), 'Salvando...', async () => {
-                const id = store.get('rsvpId') || slugify(name) || ('conv-' + Date.now().toString(36));
-                const data = { name, count, doc, plate, companions, createdAt: Date.now() };
+            return guarded('rsvp', e.target.querySelector('button[type="submit"]'), 'Enviando...', async () => {
+                // ID fixo por nome: confirmar de novo atualiza o registro em vez de duplicar
+                const id = slugify(name) || ('conv-' + Date.now().toString(36));
+                const data = { name, count, createdAt: Date.now() };
                 try {
                     if (state.mode === 'online') {
                         await withTimeout(fb.fs.setDoc(docRef('rsvps', id), data, { merge: true }), WRITE_TIMEOUT_MS);
@@ -1990,15 +1525,9 @@
                         if (idx >= 0) state.rsvps.splice(idx, 1);
                         state.rsvps.unshift({ id, ...data });
                         renderRsvpList();
-                        if (isHost) renderHostPortaria();
                     }
                     store.set('nome', name);
-                    store.set('doc', doc);
-                    store.set('plate', plate);
-                    store.set('companions', companions);
-                    store.set('rsvpId', id);
-                    showToast(`Presença confirmada e enviada para portaria, ${name}! 🎉`);
-                    closeModal('rsvp-modal');
+                    showToast(`Presença confirmada, ${name}! 🎉`);
                 } catch (err) {
                     console.error('Erro ao confirmar presença:', err);
                     showToast(friendlyError(err), 'error');
@@ -2007,7 +1536,7 @@
         };
 
         // =====================================================================
-        //  PIX + QR CODE
+        //  PIX
         // =====================================================================
         window.scrollToPix = function () {
             const el = $('pix-section');
@@ -2035,28 +1564,9 @@
         };
 
         window.selectPixAmount = async function (amount) {
-            document.querySelectorAll('.pix-amount-btn').forEach(btn => {
-                const active = Number(btn.dataset.amt) === amount;
-                btn.className = active
-                    ? 'pix-amount-btn px-3.5 py-2 rounded-xl bg-terracotta text-white border border-terracotta text-xs sm:text-sm font-bold shadow-md transition-all'
-                    : 'pix-amount-btn px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-cream border border-white/15 text-xs sm:text-sm font-semibold transition-all active:scale-95';
-            });
-
-            if (!(amount > 0)) {
-                const payload = pixPayload(0);
-                renderPixQrCode(payload, 'Pix Copia e Cola • Qualquer valor');
-                return window.copyPixKey();
-            }
-
+            if (!(amount > 0)) { return window.copyPixKey(); }
             const brl = amount.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-            const payload = pixPayload(amount);
-            renderPixQrCode(payload, `Pix Copia e Cola • ${brl}`);
-            await copyToClipboard(payload, `Código Pix de ${brl} copiado! Cole no app do seu banco.`);
-        };
-
-        window.copyCurrentPayload = async function () {
-            const val = $('pix-payload-input').value;
-            if (val) await copyToClipboard(val, 'Código Pix Copia e Cola copiado!');
+            await copyToClipboard(pixPayload(amount), `Código Pix de ${brl} copiado! No app do banco, use "Pix Copia e Cola".`);
         };
 
         window.openPixNoteModal = function () {
@@ -2076,6 +1586,7 @@
             if (!ensureWritable()) return;
 
             return guarded('pix-note', e.target.querySelector('button[type="submit"]'), 'Publicando...', async () => {
+                // ID gerado uma vez por recado: se der timeout e a pessoa tentar de novo, não duplica
                 if (!state.pendingNoteId) state.pendingNoteId = 'n-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
                 const id = state.pendingNoteId;
                 const data = { name, target, message, createdAt: Date.now() };
@@ -2098,7 +1609,7 @@
         };
 
         // =====================================================================
-        //  COPIAR & TOAST
+        //  COPIAR (endereço / lista / Pix)
         // =====================================================================
         async function copyToClipboard(text, successMessage) {
             try {
@@ -2107,7 +1618,7 @@
                     showToast(successMessage);
                     return true;
                 }
-            } catch (_) {}
+            } catch (_) { /* tenta o método antigo */ }
 
             const ta = document.createElement('textarea');
             ta.value = text;
@@ -2122,28 +1633,25 @@
             document.body.removeChild(ta);
 
             if (ok) { showToast(successMessage); return true; }
-            window.prompt('Copie o texto abaixo:', text);
+            window.prompt('Não consegui copiar sozinho. Copie o texto abaixo:', text);
             return false;
         }
 
         window.copyAddress = function () {
-            const parts = [
-                `🏡 Chá de Casa Nova do Grossi`,
-                `📅 ${EVENT_DATE_LABEL}`,
-                `📍 ${VENUE_NAME} (${VENUE_HINT}) - ${VENUE_ADDRESS}`,
-                `🗺️ ${MAPS_LINK}`
-            ];
-            copyToClipboard(parts.join('\n'), 'Endereço e data copiados!');
+            const parts = ['Chá de Casa Nova do Grossi - Às 19:00 - Local: ' + VENUE_NAME + (VENUE_ADDRESS ? ' - ' + VENUE_ADDRESS : ' (' + VENUE_HINT.toLowerCase() + ')')];
+            if (MAPS_LINK) parts.push(MAPS_LINK);
+            copyToClipboard(parts.join('\n'), 'Endereço e horário copiados!');
         };
 
         window.copyListSummary = function () {
-            let text = `🏡 *CHÁ DE CASA NOVA DO GROSSI*\n📅 ${EVENT_DATE_LABEL}\n📍 Local: ${VENUE_NAME} (${VENUE_HINT})\n🏠 ${VENUE_ADDRESS}\n🗺️ Como chegar: ${MAPS_LINK}\n`;
-            if (/^https?:$/.test(location.protocol)) text += `\n🔗 Escolha seu presente e libere sua entrada na portaria aqui: ${location.origin}${location.pathname}\n`;
+            let text = `🏡 *CHÁ DE CASA NOVA DO GROSSI*\n⏰ Às 19:00\n📍 Local: ${VENUE_NAME}${VENUE_ADDRESS ? ' - ' + VENUE_ADDRESS : ' (' + VENUE_HINT.toLowerCase() + ')'}\n`;
+            if (MAPS_LINK) text += `🗺️ Como chegar: ${MAPS_LINK}\n`;
+            if (portariaOpen()) text += `\n📝 Cadastro na portaria (nome completo e RG, até sexta às 16:00): ${PORTARIA_URL}\n`;
+            if (/^https?:$/.test(location.protocol)) text += `\n🔗 Escolha seu presente aqui: ${location.origin}${location.pathname}\n`;
             text += `\n🎁 *LISTA DE PRESENTES:*\n`;
 
-            const activeGifts = state.gifts.filter(g => !g.paused);
             CATEGORIES.slice(1).map(c => c.name).forEach(cat => {
-                const catItems = activeGifts.filter(g => g.category === cat);
+                const catItems = state.gifts.filter(g => g.category === cat);
                 if (catItems.length === 0) return;
                 text += `\n*${cat.toUpperCase()}*\n`;
                 catItems.forEach(item => {
@@ -2157,13 +1665,16 @@
             copyToClipboard(text, 'Resumo da lista copiado para o WhatsApp!');
         };
 
+        // =====================================================================
+        //  TOAST
+        // =====================================================================
         let toastTimeout = null;
         function showToast(msg, type = 'success') {
             const toast = $('toast');
             $('toast-message').textContent = msg;
             $('toast-icon').className = type === 'error'
-                ? 'ph-fill ph-warning-circle text-lg text-amber-400 shrink-0'
-                : 'ph-fill ph-check-circle text-lg text-emerald-400 shrink-0';
+                ? 'ph-fill ph-warning-circle text-lg text-amber-400'
+                : 'ph-fill ph-check-circle text-lg text-emerald-400';
             toast.classList.remove('hidden');
             toast.classList.add('flex');
             if (toastTimeout) clearTimeout(toastTimeout);
@@ -2173,6 +1684,9 @@
             }, type === 'error' ? 5000 : 3200);
         }
 
+        // =====================================================================
+        //  EVENTOS
+        // =====================================================================
         $('gifts-grid').addEventListener('click', (e) => {
             const btn = e.target.closest('[data-act]');
             if (!btn) return;
@@ -2198,6 +1712,7 @@
 
         $('status-banner-retry').addEventListener('click', () => location.reload());
 
+        // O módulo só roda depois do HTML estar pronto: não precisa esperar o evento "load" (que depende de fontes/CDNs)
         initApp();
     </script>
 </body>
